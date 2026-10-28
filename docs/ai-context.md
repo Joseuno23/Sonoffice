@@ -716,6 +716,22 @@ CSV legacy de `detavi_fechinser`, manteniendo `detavi_numavisos` sincronizado.
 - `docs/avisos-budget-catalogs.md`
 - `docs/apply-progress.md`
 
+### Slice de impresión visual de Avisos tipo 1 — 2026-10-28
+
+El imprimible de Avisos quedó implementado en `AvisosBudgetPrint.tsx` siguiendo la
+línea visual de OC/Producción Externa. Replica los campos legacy de prensa y los
+datos de empresa, observaciones, desglose Valor/Descuento/IVA/SPA/IVA SPA/Total,
+firmas y nota. `?orden=1` muestra observación e historial de `ordenes`, firmas de
+orden y total sin SPA/IVA SPA. El botón y `autoprint=1` llaman `POST /print`, que
+mantiene la validación de `print`/`print-order`, `view-anule` y protección de
+anulados antes de tocar `ordenes`. Los incentivos históricos se renderizan solo si
+el contrato de impresión los trae; no existen controles de incentivo.
+
+- `apps/web/src/pages/AvisosBudgetPrint.tsx`
+- `apps/api/src/budgets/avisos/avisos-budgets.repository.ts`
+- `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
+- `docs/apply-progress.md`
+
 ### Correcciones adicionales del review 661567e — 2026-10-28
 
 La UI de Avisos separa la autorización de creación (`canCreate`) de la edición

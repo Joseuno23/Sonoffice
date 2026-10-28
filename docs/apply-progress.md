@@ -23,6 +23,15 @@ Review `661567e` corregido antes de implementar impresión. No se modifica
       exige `view-anule` para presupuestos anulados.
 - [x] `cargado` continúa en contrato, lectura y persistencia de cabecera; se
       mantiene visible en el backend aunque el formulario no lo omita del payload.
+- [x] Impresión visual de Avisos tipo 1 implementada siguiendo la línea de los
+      imprimibles migrados: cabecera, datos de empresa/partes, detalle completo de
+      prensa, observaciones, desglose financiero, nota y firmas.
+- [x] La impresión de presupuesto y `?orden=1` usa el endpoint mutante que marca
+      impresión y crea/actualiza `ordenes`; la orden muestra historial y observación,
+      firmas de orden y total sin SPA/IVA SPA. Los endpoints conservan permisos
+      `print`/`print-order`, `view-anule` y bloqueo mutante de anulados.
+- [x] Los incentivos históricos se muestran únicamente cuando `print-data` los
+      entrega; no se agregaron controles de incentivo.
 
 ## Verificación
 
@@ -32,6 +41,6 @@ Review `661567e` corregido antes de implementar impresión. No se modifica
 
 ## Pendiente
 
-- Impresión visual final y smoke funcional contra una base autorizada.
+- Smoke funcional contra una base autorizada.
 - Configurar en cada ambiente los parámetros JSON de catálogos si todavía no
   existen.

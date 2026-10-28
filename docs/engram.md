@@ -59,6 +59,20 @@ Each entry includes the Engram ID, creation date, type, title, optional topic ke
 
 ## Manual Additions After Snapshot
 
+### 2026-10-28 — Impresión visual de Avisos tipo 1
+
+**What**: Se implementó el imprimible de Avisos con datos de empresa, detalle
+legacy de prensa, desglose financiero, observaciones, firmas y modo `?orden=1`.
+**Why**: Completar el slice visual de `feature/avisos-presupuestos` sin tocar
+`Erp/`, manteniendo permisos y side effect de impresión.
+**Where**: `apps/web/src/pages/AvisosBudgetPrint.tsx`,
+`apps/api/src/budgets/avisos/avisos-budgets.repository.ts` y
+`apps/api/src/budgets/avisos/avisos-budgets.service.ts`.
+**Learned**: La orden omite SPA/IVA SPA, muestra observación/historial y llama al
+endpoint que actualiza impresión/`ordenes`; anulados solo se consultan con
+`view-anule` y no pueden ejecutar la impresión mutante. Incentivos se muestran
+solo si `print-data` los entrega.
+
 ### 2026-10-28 — Correcciones finales de review para Avisos
 
 **What**: Se corrigió el API de Avisos para exigir motivo de anulación siempre,
