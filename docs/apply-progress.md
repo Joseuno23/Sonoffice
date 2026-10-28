@@ -2,7 +2,7 @@
 
 ## Estado
 
-Review `6f6b335` corregido antes de implementar impresión. No se modifica
+Review `661567e` corregido antes de implementar impresión. No se modifica
 `Erp/`, no se ejecutan seeds reales ni mutaciones de base de datos.
 
 ## Completado
@@ -14,7 +14,13 @@ Review `6f6b335` corregido antes de implementar impresión. No se modifica
 - [x] Tipo y unidad ya no tienen opciones hardcodeadas: se consultan como JSON
       desde `sys_parameter` mediante endpoints de catálogos.
 - [x] Días de publicación usan selección múltiple de fechas, con eliminación de
-      fechas y sincronización de `detavi_numavisos`.
+      fechas y sincronización de `detavi_numavisos`; al vaciar la selección se
+      conserva `0` y el backend no lo reemplaza por `1`, siguiendo el caso vacío
+      que permite la vista legacy.
+- [x] `/nuevo` separa `canCreate` de `canEditExisting`; crear habilita la cabecera
+      y muestra `Guardar cabecera` sin exigir la acción `edit`.
+- [x] `GET /:id/orders` valida la acción administrable `print-order` y además
+      exige `view-anule` para presupuestos anulados.
 - [x] `cargado` continúa en contrato, lectura y persistencia de cabecera; se
       mantiene visible en el backend aunque el formulario no lo omita del payload.
 

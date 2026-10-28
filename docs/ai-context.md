@@ -715,3 +715,18 @@ CSV legacy de `detavi_fechinser`, manteniendo `detavi_numavisos` sincronizado.
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `docs/avisos-budget-catalogs.md`
 - `docs/apply-progress.md`
+
+### Correcciones adicionales del review 661567e — 2026-10-28
+
+La UI de Avisos separa la autorización de creación (`canCreate`) de la edición
+de presupuestos existentes (`canEditExisting`); `/nuevo` habilita la cabecera y
+muestra `Guardar cabecera` solo con `create`, sin requerir `edit`. Al eliminar
+todas las fechas del selector multidate se persiste `detavi_numavisos = 0` y la
+cadena vacía, sin que el frontend ni el backend fuercen `1`; esto conserva el
+caso vacío permitido por la vista legacy. `GET /budgets/avisos/:id/orders`
+valida la acción administrable `print-order` y mantiene `view-anule` para
+presupuestos anulados. No se implementó impresión visual.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
+- `docs/apply-progress.md`
