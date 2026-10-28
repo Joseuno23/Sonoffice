@@ -636,10 +636,10 @@ defaults hardcodeados de Externa. Las fechas recibidas en
 
 ### Correcciones BLOCK del review 6265f1d — 2026-10-28
 
-La revisión posterior confirmó y corrigió cuatro riesgos del slice API. Alta y
-edición de cabecera ya no escriben `ordenes`; `Add Orden` solo actualiza
-`presup_avisos.psav_numorden` y la tabla legacy se crea/actualiza únicamente al
-imprimir la orden. Reemplazar ahora copia cabecera/detalles, transfiere los
+La revisión posterior confirmó y corrigió cuatro riesgos del slice API. `Add Orden`
+solo actualiza `presup_avisos.psav_numorden`; la tabla legacy se crea/actualiza al
+crear o editar la cabecera para conservar `ordenes.ord_observacion`, y la impresión
+actualiza sus contadores/fecha. Reemplazar ahora copia cabecera/detalles, transfiere los
 vínculos `sys_oc_ppto` y recalcula saldos dentro de una sola transacción, sin
 consultar vínculos después de moverlos. Los accesos a listados de historial,
 órdenes, soportes e impresión de documentos anulados aplican `view-anule`, pero
@@ -699,3 +699,19 @@ legacy Valor, Total Descuento, base posterior al descuento, Total IVA, Total SPA
 Total IVA SPA y Total. Los totales cargados provienen del backend; el cálculo
 previo a guardar usa la misma base después del descuento y no fija tasas.
 - `apps/web/src/routes/AppRoutes.tsx`
+
+### Correcciones del review 6f6b335 antes de impresión — 2026-10-28
+
+La cabecera de `/nuevo` se mantiene editable con permiso `create`; la acción
+`edit` queda reservada para presupuestos existentes. `Observación Orden` usa el
+campo legacy `ordenes.ord_observacion`, se crea/carga/actualiza junto con el
+presupuesto y se conserva `cargado` en el contrato. Tipo y unidad se consultan
+desde catálogos JSON configurados en `sys_parameter`, sin valores de negocio
+hardcodeados. Los días se capturan como selección múltiple y se persisten en el
+CSV legacy de `detavi_fechinser`, manteniendo `detavi_numavisos` sincronizado.
+
+- `apps/api/src/budgets/avisos/avisos-budgets.repository.ts`
+- `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `docs/avisos-budget-catalogs.md`
+- `docs/apply-progress.md`

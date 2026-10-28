@@ -2,6 +2,22 @@
 
 This file is the portable, versioned Engram context for the `sonoffice` project. It lets agents on another machine recover the same project memory baseline without needing direct access to this machine's local Engram database.
 
+### 2026-10-28 — Correcciones de apply para Avisos antes de impresión
+
+**What**: Se corrigió el apply UI/API posterior al review `6f6b335`: `/nuevo`
+usa `create` sin perder edición de cabecera, `Observación Orden` persiste en
+`ordenes.ord_observacion`, `cargado` sigue visible y los catálogos de tipo/unidad
+se cargan desde `sys_parameter`; los días usan selección múltiple.
+**Why**: El review detectó permisos mezclados, omisión de un campo legacy y
+valores de negocio hardcodeados en el formulario.
+**Where**: `apps/api/src/budgets/avisos/avisos-budgets.repository.ts`,
+`apps/api/src/budgets/avisos/avisos-budgets.service.ts`,
+`apps/web/src/pages/AvisosBudgetForm.tsx`, `docs/apply-progress.md`,
+`docs/avisos-budget-catalogs.md`.
+**Learned**: Legacy `M_Manager::InsertInfo` crea la fila de `ordenes` al insertar
+`presup_avisos` y recibe `ord_observacion`; por eso la migración debe conservar la
+fila relacionada desde alta, no esperar únicamente a la impresión.
+
 ## Quick Path For A New Machine
 
 1. Read `docs/ai-context.md` first for the operational handoff rules.
