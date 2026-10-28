@@ -2,8 +2,8 @@
 
 ## Estado
 
-Review `661567e` corregido antes de implementar impresión. No se modifica
-`Erp/`, no se ejecutan seeds reales ni mutaciones de base de datos.
+Correcciones de validación runtime local aplicadas en `feature/avisos-presupuestos`.
+No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
 
 ## Completado
 
@@ -37,16 +37,40 @@ Review `661567e` corregido antes de implementar impresión. No se modifica
 - [x] El POST `/print` recarga `print-data` antes de abrir el diálogo de impresión,
       para reflejar estado, contador y orden recién creados sin repetir efectos
       secundarios.
+- [x] `AvisosBudgetsModule` importa `AuthModule` y reutiliza `AuthGuard`/`AuthTokenService`
+      exportados, sin duplicar providers.
+- [x] El seed 017 usa únicamente columnas verificadas de `app_menus`, `app_actions` y
+      `app_role_menu_permissions`; se eliminó la consulta derivada que fallaba con
+      `Unknown column 's.code'` en MariaDB.
+- [x] Se creó `018_create_scoped_parameters.sql`, idempotente y sin valores de negocio,
+      para `sys_parameter_scoped(module_code, parameter_name, parameter_value)`.
+      El runner lo aplica después de 017 y la resolución financiera lo usa cuando existe,
+      manteniendo fallback legacy para ambientes aún no actualizados.
 
 ## Verificación
 
 - `npm run typecheck`
 - `npm run build`
 - `git diff --check`
+- Seed 017 + DDL 018 aplicados localmente en `bd_medios`; segunda ejecución confirmó
+  idempotencia (`2` menús y `10` acciones de Avisos).
+- Startup real `PORT=3011 npm run start:prod -w @sonoffice/api` OK; Nest inicializó
+  `AvisosBudgetsModule` y `GET /api/health/db` respondió conexión exitosa.
 
 ## Pendiente
 
-- Cobertura runtime/smoke funcional contra una base autorizada (pendiente; no se
-  presenta como ejecutada).
+- Smoke funcional de alta/edición contra datos de negocio (pendiente; no se ejecutó).
 - Configurar en cada ambiente los parámetros JSON de catálogos si todavía no
   existen.
+
+## Aplicación de schema y rollback lógico
+
+1. Ejecutar seeds en orden; el runner aplica `017_seed_avisos_budget_menu_actions.sql`
+   y luego `018_create_scoped_parameters.sql`.
+2. Cargar administrativamente los valores de Avisos en `sys_parameter_scoped` sin
+   hardcodearlos en el repositorio ni en este cambio. Los valores existentes de
+   `sys_parameter` no se modifican.
+3. El rollback lógico consiste en dejar de leer `sys_parameter_scoped` y conservar la
+   tabla/valores para reactivación; no se recomienda `DROP TABLE` porque elimina la
+   configuración administrada. Si se requiere retirar el esquema en un ambiente vacío,
+   hacerlo como operación explícita fuera de este seed.

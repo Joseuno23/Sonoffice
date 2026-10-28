@@ -760,3 +760,30 @@ cobertura runtime/smoke sigue pendiente y no se declara ejecutada.
 - `apps/web/src/pages/AvisosBudgetPrint.tsx`
 - `docs/apply-progress.md`
 - `docs/modules-status.md`
+
+### Bloqueos de validación runtime local de Avisos — 2026-10-28
+
+La API ahora inicia con `AvisosBudgetsModule` porque importa `AuthModule`, que ya
+exporta `AuthGuard` y `AuthTokenService`; no se duplican providers. El seed 017 fue
+auditado contra `INFORMATION_SCHEMA` real de `bd_medios`: `app_actions` sí usa
+`module_code`, `action_code`, `code`, `label`, `description`, `is_active`, pero la
+consulta derivada con alias `s.code` fallaba en MariaDB; se reemplazó por `INSERT
+IGNORE` con columnas explícitas. `app_menus` usa `code`, `parent_id`, `label`,
+`route`, `icon`, `sort_order`, `is_active`, y los permisos usan `role_id`,
+`menu_id`, `can_view`.
+
+La base local tiene `sys_parameter` con solo `iva`, `spa` e `ivaspa`; no es posible
+representar múltiples claves scoped sin deformar ni alterar esa fila legacy. Se creó
+`database/sql/018_create_scoped_parameters.sql`, que agrega de forma idempotente la
+tabla normalizada `sys_parameter_scoped` con `module_code`, `parameter_name` y
+`parameter_value`, sin insertar tasas, clientes, servicios ni catálogos. El runner
+aplica 017 y después 018. `FinancialTaxParametersRepository` consulta esta tabla
+cuando existe y mantiene fallback de alias legacy para ambientes anteriores; la
+configuración de Avisos sigue rechazando valores faltantes/ambiguos. El rollback
+lógico recomendado es dejar de consumir la tabla, sin borrar parámetros.
+
+La ejecución local aplicó 017 y 018 dos veces en `bd_medios` sin error, confirmó 2
+menús y 10 acciones de Avisos, y el startup real en `PORT=3011` inicializó todos los
+módulos; `GET /api/health/db` respondió conexión exitosa. No se ejecutaron mutaciones
+de presupuestos ni se modificó `Erp/`. La decisión funcional permanece: Avisos no
+permite agregar/editar incentivos y conserva históricos.

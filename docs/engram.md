@@ -37,6 +37,20 @@ DB real sigue pendiente.
 3. Treat `sonoffice` as the canonical Engram bucket. Do not use the historical `Sonoffice` bucket for new saves.
 4. After completing meaningful work, save new memories to Engram project `sonoffice` and update this snapshot if the work must travel across machines.
 
+### 2026-10-28 — Bloqueos runtime locales de Avisos
+
+**What**: Se corrigió el wiring de `AuthModule`, el seed 017 compatible con el schema
+real y la estructura replicable para parámetros scoped mediante el DDL 018.
+**Why**: La API no iniciaba por `AuthTokenService`, MariaDB rechazaba `s.code` y la
+tabla legacy `sys_parameter` no permite claves por módulo.
+**Where**: `apps/api/src/budgets/avisos/avisos-budgets.module.ts`,
+`apps/api/src/financial-parameters/financial-tax-parameters.repository.ts`,
+`database/sql/017_seed_avisos_budget_menu_actions.sql`,
+`database/sql/018_create_scoped_parameters.sql`, `scripts/apply-media-budget-seeds.js`.
+**Learned**: El schema local de `app_actions` sí tiene `code`; el fallo provenía de
+la consulta derivada en MariaDB. `sys_parameter_scoped` se crea sin valores para que
+tasas, cliente y servicios sigan siendo configuración administrable, no hardcodeada.
+
 ## Snapshot Metadata
 
 | Field | Value |
