@@ -56,6 +56,25 @@ export class FinancialTaxParametersRepository {
     return this.mapRows(rows, scope, true);
   }
 
+  async rulesForScope(scope: string): Promise<{ specialSpaClientId?: number; specialSpaServiceIds?: number[] }> {
+    const schema = await this.schema();
+    if (!schema) return {};
+    const rows = await this.db.execute<SysParameterRow[]>(`SELECT ${this.identifier(schema.keyColumn)} AS parameterKey, ${this.identifier(schema.valueColumn)} AS parameterValue FROM sys_parameter`);
+    const normalized = (key: string) => this.normalizeKey(`${scope}_${key}`);
+    const result: { specialSpaClientId?: number; specialSpaServiceIds?: number[] } = {};
+    for (const row of rows) {
+      const key = this.normalizeKey(row.parameterKey);
+      const value = String(row.parameterValue ?? '');
+      if (key === normalized('special_spa_client_id') || key === this.normalizeKey(`presup_${scope}_special_spa_client_id`)) {
+        const n = Number(value); if (Number.isInteger(n) && n > 0) result.specialSpaClientId = n;
+      }
+      if (key === normalized('special_spa_service_ids') || key === this.normalizeKey(`presup_${scope}_special_spa_service_ids`)) {
+        const ids = value.split(',').map((v) => Number(v.trim())).filter((v) => Number.isInteger(v) && v > 0); if (ids.length) result.specialSpaServiceIds = ids;
+      }
+    }
+    return result;
+  }
+
   private async schema(): Promise<SysParameterSchema | null> {
     if (!this.schemaPromise) this.schemaPromise = this.loadSchema();
     return this.schemaPromise;

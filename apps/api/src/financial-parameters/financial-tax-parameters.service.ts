@@ -40,4 +40,6 @@ export class FinancialTaxParametersService {
       specialSpa: values.specialSpa as number,
     };
   }
+
+  async rulesForScope(scope: string) { return this.repository.rulesForScope(scope); }
 }

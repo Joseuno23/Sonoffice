@@ -2,7 +2,7 @@
 
 ## Presupuestos de Avisos tipo 1
 
-Estado: En implementación (API transaccional). La fundación, configuración scoped,
+Estado: En verificación (API transaccional). La fundación, configuración scoped,
 CRUD, catálogos, cálculo, estados, OC, orden, soporte, duplicar, reemplazar,
 anular y permisos backend están en `feature/avisos-presupuestos`. Pendiente: UI,
 impresión visual final y smoke contra una base real.
@@ -21,7 +21,7 @@ ejecutar evidencia funcional contra API/DB real.
 | **Mesa de ayuda (Helpdesk)** | **Migrado funcional (con cambios vs legacy)** | `apps/api/src/helpdesk/` completo | `apps/web/src/pages/Helpdesk.tsx` | Sin tests automatizados | Ejecutar SQL `004`, definir tests. Ver `docs/helpdesk-changes-vs-legacy.md` |
 | **Presupuesto Producción Externa** | **En verificación** | `apps/api/src/budgets/external-production/` — CRUD, estados, impresión, soportes, OC, orden externa y permisos backend | `ExternalProductionBudgets`, `ExternalProductionBudgetForm/Print/Support` | Sin tests automatizados | Aplicar/verificar seeds `012`/`013`; smoke con rol no-root y DB real; comparar impresión, Add Orden, anulación/reversa, duplicar/reemplazar y soportes contra legacy |
 | **Presupuesto Producción Interna** | **En verificación** | `apps/api/src/budgets/internal-production/` — CRUD, estados, impresión, soportes, OC y permisos backend; sin `ordenes` | Reutiliza pantallas de Producción Externa con flujo interno | Sin tests automatizados | Aplicar/verificar seeds `012`/`014`; smoke con rol no-root y DB real; validar reversa/reemplazo de OC. Incentivos excluidos por decisión aprobada; revisar consumidores legacy antes de prometer paridad |
-| **Presupuesto Avisos tipo 1** | **Fundación** | Contratos y configuración segura en `apps/api/src/budgets/avisos/`; sin endpoints todavía | Pendiente | Sin tests automatizados | Implementar API transaccional, seed de permisos, UI, impresión y smoke contra DB real; configurar `sys_parameter` por ambiente |
+| **Presupuesto Avisos tipo 1** | **En verificación** | API transaccional en `apps/api/src/budgets/avisos/`: CRUD, cálculo, OC, orden, soportes, duplicar/reemplazar, anular y permisos | Pendiente; no implementar UI en este slice | Sin tests automatizados | Verificar contra DB real, completar UI/impresión; configurar aliases scoped `avisos_special_spa`, `avisos_special_spa_client_id` y `avisos_special_spa_service_ids` en `sys_parameter` |
 | Autenticación / Login | Funcional | `apps/api/src/auth/` (login contra base legacy, recuperación con Brevo, guards) | `apps/web/src/pages/Login.tsx` | Validado manualmente | Confirmar estrategia final de autorización |
 | Órdenes (Orders) | Andamiaje (datos mock) | `apps/api/src/orders/` con `data.ts` (generadores) | `OrdersList`, `OrderDetail`, `OrderForm` | No | No migrado: usa datos generados, falta inventario legacy |
 | Sistema (Usuarios/Roles/Menús) | Pantallas/endpoints base | `system-users`, `roles`, `menus` | `SystemUsers`, `SystemRoles`, `SystemMenus` | No | Confirmar equivalencia funcional por submódulo |

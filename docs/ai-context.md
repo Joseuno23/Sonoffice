@@ -615,3 +615,21 @@ validación backend de menú/acciones. No hay endpoint para agregar o editar
 incentivos. El seed idempotente es `database/sql/017_seed_avisos_budget_menu_actions.sql`
 y el runner lo ejecuta como último archivo. Falta UI, impresión visual final y
 smoke contra una base real; no se creó columna.
+
+### Correcciones BLOCK del API de Avisos — 2026-10-28
+
+La revisión del API se corrigió antes de continuar con UI. `Imprimir Orden` ahora
+crea o actualiza `ordenes` con `doc_id`, `tpo_doc='aviso'`, proveedor, observación,
+fecha de impresión y contador. Los soportes escriben el contenido en
+`uploads/presupuestos/1/<id>` además de registrar `sys_adjunto_ppto`, con límite de
+10 MB y rechazo de traversal. Duplicar limpia asociaciones OC y reemplazar
+transfiere `sys_oc_ppto` a los detalles nuevos dentro de una transacción.
+
+Editar detalles con OC asociada se rechaza para evitar perder cobros o saldos;
+eliminar/anular conserva la reversa transaccional de `total_cobrado` y recalcula la
+OC. Las consultas/listados de anulados exigen `view-anule`. Avisos resuelve IVA,
+SPA, IVA SPA y SPA especial desde parámetros scoped en `sys_parameter`, incluyendo
+`avisos_special_spa_client_id` y `avisos_special_spa_service_ids`, sin usar los
+defaults hardcodeados de Externa. Las fechas recibidas en
+`psav_fechafactprov`/`psav_fechfact` se validan y preservan al crear. No se modifica
+`Erp/`, no se ejecutan seeds reales ni mutaciones DB, y la UI continúa pendiente.

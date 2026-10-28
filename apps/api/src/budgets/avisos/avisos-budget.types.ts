@@ -24,6 +24,8 @@ export interface AvisosBudgetConfiguration extends AvisosBudgetTaxConfiguration 
   budgetType: typeof AVISOS_BUDGET_TYPE;
   documentType: typeof AVISOS_BUDGET_DOCUMENT;
   module: typeof AVISOS_BUDGET_MODULE;
+  specialSpaClientId: number | null;
+  specialSpaServiceIds: number[];
 }
 
 export interface AvisosBudgetHeaderContract extends RowDataPacket {
