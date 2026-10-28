@@ -598,3 +598,9 @@ usa valores de fallback. El contrato conserva solo el indicador de cabecera
 `det_avisos` ni habilita su alta o edición. Las fechas legacy
 `psav_fechafactprov` y `psav_fechfact` permanecen como campos separados hasta
 confirmar su semántica completa.
+
+La resolución financiera conserva dos comportamientos: el flujo unscoped usado
+por Producción Externa/Interna mantiene el primer valor numérico válido cuando
+varias filas coinciden por alias; únicamente la resolución scoped de Avisos
+rechaza alias duplicados como configuración ambigua. No se agregaron endpoints,
+UI ni seeds.

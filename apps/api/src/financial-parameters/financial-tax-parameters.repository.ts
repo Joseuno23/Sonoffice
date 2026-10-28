@@ -92,8 +92,12 @@ export class FinancialTaxParametersRepository {
       if (!name) continue;
       const value = Number(row.parameterValue);
       if (!Number.isFinite(value)) continue;
-      if (rejectDuplicates && values[name] !== undefined) {
-        throw new Error(`Configuración financiera ambigua para ${name}`);
+      if (values[name] !== undefined) {
+        if (rejectDuplicates) {
+          throw new Error(`Configuración financiera ambigua para ${name}`);
+        }
+        // Preserve the legacy unscoped behavior: the first valid alias wins.
+        continue;
       }
       values[name] = value;
     }
