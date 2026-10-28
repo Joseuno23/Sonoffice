@@ -1,5 +1,12 @@
 # Estado de módulos
 
+## Presupuestos de Avisos tipo 1
+
+Estado: En implementación (API transaccional). La fundación, configuración scoped,
+CRUD, catálogos, cálculo, estados, OC, orden, soporte, duplicar, reemplazar,
+anular y permisos backend están en `feature/avisos-presupuestos`. Pendiente: UI,
+impresión visual final y smoke contra una base real.
+
 Hay **un módulo funcional migrado** (Mesa de ayuda). Producción Interna y Externa
 cuentan con implementación amplia, pero permanecen **En verificación** hasta
 ejecutar evidencia funcional contra API/DB real.

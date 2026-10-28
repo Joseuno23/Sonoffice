@@ -604,3 +604,14 @@ por Producción Externa/Interna mantiene el primer valor numérico válido cuand
 varias filas coinciden por alias; únicamente la resolución scoped de Avisos
 rechaza alias duplicados como configuración ambigua. No se agregaron endpoints,
 UI ni seeds.
+
+### API transaccional de Avisos tipo 1 — 2026-10-28
+
+Se agregó el slice API en `apps/api/src/budgets/avisos/`: repositorio SQL
+transaccional, servicio, controlador y soporte seguro. Incluye CRUD de
+`presup_avisos`/`det_avisos`, catálogos, cálculo, estados, asociación y reversa de
+OC (`modulo=1`), `Add Orden`, impresión/orden, duplicar, reemplazar, anular y
+validación backend de menú/acciones. No hay endpoint para agregar o editar
+incentivos. El seed idempotente es `database/sql/017_seed_avisos_budget_menu_actions.sql`
+y el runner lo ejecuta como último archivo. Falta UI, impresión visual final y
+smoke contra una base real; no se creó columna.

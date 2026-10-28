@@ -13,6 +13,7 @@ const SQL_FILES = [
   'database/sql/014_seed_internal_production_budget_actions.sql',
   'database/sql/015_seed_expense_orders_menu_actions.sql',
   'database/sql/016_seed_reports_expense_orders_menu.sql',
+  'database/sql/017_seed_avisos_budget_menu_actions.sql',
 ];
 
 function parseEnvFile(filePath) {

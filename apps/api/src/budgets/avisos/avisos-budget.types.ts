@@ -78,3 +78,23 @@ export interface AvisosBudgetDetailContract extends RowDataPacket {
   ordenCosto: number | null;
   valorAsignadoOc: number | null;
 }
+
+export interface ApiResponse<T = unknown> { success: boolean; data: T | null; message: string | null; errorCode?: string; }
+export interface AvisosListQuery { page?: unknown; pageSize?: unknown; search?: unknown; estado?: unknown; }
+export interface AvisosBudgetPayload {
+  idCliente?: unknown; idProveedor?: unknown; idCampana?: unknown; idProducto?: unknown;
+  idServicio?: unknown; contrato?: unknown; medio?: unknown; ordenCliente?: unknown;
+  cotizacion?: unknown; observacion?: unknown; ordenObservacion?: unknown;
+  fechaFacturacionProveedor?: unknown; fechaFacturacion?: unknown; descuento?: unknown;
+  iva?: unknown; spa?: unknown; ivaSpa?: unknown; cargado?: unknown;
+}
+export interface AvisosDetailPayload {
+  numColumnas?: unknown; numCentimetros?: unknown; numAvisos?: unknown; fechaInsercion?: unknown;
+  titulo?: unknown; tinta?: unknown; tarifa?: unknown; tarifaAviso?: unknown; posicion?: unknown;
+  numDias?: unknown; valor?: unknown; detalle?: unknown; pagina?: unknown; total?: unknown;
+  tamano?: unknown; tipo?: unknown; unidad?: unknown; idCopy?: unknown; ordenCosto?: unknown;
+  valorAsignadoOc?: unknown;
+}
+export interface AvisosCostOrderPayload { orderId?: unknown; orderDetailId?: unknown; assigned?: unknown; }
+export interface AvisosOptionRow extends RowDataPacket { id: number; label: string; }
+export interface AvisosOrderRow extends RowDataPacket { id: number; fecha: Date|string|null; fechaImp: Date|string|null; proveedor: string|null; observacion: string|null; numImpresiones: number|null; }

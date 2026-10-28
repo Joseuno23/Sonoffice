@@ -8,6 +8,7 @@ const ROOT_MODULE_ACTION_FALLBACKS: Record<string, string[]> = {
   'expense-orders': ['create', 'edit', 'print', 'print-preview', 'approve', 'anule', 'recurrence', 'approve-bulk'],
   'external-production-budgets': ['create', 'edit', 'print', 'print-order', 'support', 'duplicate', 'replace', 'add-order', 'anule', 'view-anule'],
   'internal-production-budgets': ['create', 'edit', 'print', 'support', 'duplicate', 'replace', 'add-order', 'anule', 'view-anule'],
+  'avisos-budgets': ['create', 'edit', 'print', 'print-order', 'support', 'duplicate', 'replace', 'add-order', 'anule', 'view-anule'],
 };
 
 @Injectable()
