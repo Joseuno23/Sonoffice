@@ -649,3 +649,22 @@ La revisión de `C_Ppto.php` y `M_Manager.php` confirmó que duplicar y reemplaz
 reinician `psav_fecha`, `psav_fechafactprov` y `psav_fechfact` a la fecha actual;
 la implementación conserva esa regla legacy. No se modificó `Erp/`, no se
 ejecutaron seeds reales ni mutaciones DB, y la UI continúa pendiente.
+
+### Correcciones adicionales del review de Avisos — 2026-10-28
+
+La anulación de Avisos exige un motivo no vacío siempre, incluso cuando el
+presupuesto no tiene vínculos con órdenes de costo. Esto conserva la regla
+legacy del flujo de anulación: `C_Ppto::AnulePpto` rechaza un `motivo` vacío
+antes de liberar detalles OC y delegar el cambio de estado a `UpdateStatusPpto`.
+
+El permiso `view-anule` es únicamente de consulta. Un presupuesto anulado puede
+consultarse, listar su soporte y descargar archivos con ese permiso, pero
+`POST /support` rechaza la carga aunque el rol también tenga `view-anule`.
+
+La impresión visual aún no se implementa. `GET /print-data?orden=1` puede
+devolver datos de consulta para un anulado autorizado, pero `POST /print?orden=1`
+rechaza la operación antes de tocar `ordenes`. El repositorio mantiene además
+una segunda barrera transaccional. La decisión se basa en `C_Ppto::Anule`, que
+desvincula la orden existente (`ordenes.doc_id = NULL`) y registra historial al
+anular; permitir una nueva impresión de orden podría crear o actualizar una
+orden que el legacy acaba de desvincular. No se modifica `Erp/`.

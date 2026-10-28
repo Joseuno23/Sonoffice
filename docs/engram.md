@@ -43,6 +43,22 @@ Each entry includes the Engram ID, creation date, type, title, optional topic ke
 
 ## Manual Additions After Snapshot
 
+### 2026-10-28 — Correcciones finales de review para Avisos
+
+**What**: Se corrigió el API de Avisos para exigir motivo de anulación siempre,
+separar `view-anule` de la carga mutante de soportes y rechazar la impresión de
+orden de presupuestos anulados sin tocar `ordenes`.
+**Why**: El review detectó que el motivo solo se exigía con OC, que `view-anule`
+podía terminar habilitando una carga y que imprimir una orden anulada podía crear
+o actualizar efectos legacy.
+**Where**: `apps/api/src/budgets/avisos/avisos-budgets.service.ts`,
+`apps/api/src/budgets/avisos/avisos-budgets.repository.ts`,
+`docs/ai-context.md`, `docs/modules-status.md`.
+**Learned**: `C_Ppto::AnulePpto` exige `motivo` no vacío; `C_Ppto::Anule`
+desvincula la orden (`ordenes.doc_id = NULL`) y
+registra historial al anular; por eso `GET /print-data?orden=1` puede permanecer
+como consulta autorizada, pero `POST /print?orden=1` debe rechazar anulados.
+
 ### 2026-10-28 — Correcciones seguras de Producción Interna y Externa
 
 **What**: Se reforzó la autorización backend de catálogos, defaults, estados e
