@@ -267,6 +267,30 @@ export const api = {
     return req('/budgets/internal-production/options/' + encodeURIComponent(type) + (qs ? '?' + qs : ''));
   },
   getInternalProductionBudgetIncentives: () => Promise.resolve({ success: true, data: [], message: null }),
+  getAvisosBudgets: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '') as [string, string][]).toString();
+    return req('/budgets/avisos' + (qs ? '?' + qs : ''));
+  },
+  getAvisosBudgetStatuses: () => req('/budgets/avisos/statuses'),
+  getAvisosBudget: (id) => req('/budgets/avisos/' + encodeURIComponent(id)),
+  getAvisosBudgetPrintData: (id, options: { order?: boolean } = {}) => req('/budgets/avisos/' + encodeURIComponent(id) + '/print-data' + (options.order ? '?orden=1' : '')),
+  createAvisosBudget: (payload) => req('/budgets/avisos', { method: 'POST', body: JSON.stringify(payload) }),
+  updateAvisosBudget: (id, payload) => req('/budgets/avisos/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(payload) }),
+  addAvisosBudgetDetail: (id, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details', { method: 'POST', body: JSON.stringify(payload) }),
+  updateAvisosBudgetDetail: (id, detailId, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteAvisosBudgetDetail: (id, detailId) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'DELETE' }),
+  getAvisosBudgetCostOrderDetails: (id, orderId) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details?orderId=' + encodeURIComponent(orderId || '')),
+  addAvisosBudgetCostOrderDetail: (id, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details', { method: 'POST', body: JSON.stringify(payload) }),
+  printAvisosBudget: (id, options: { order?: boolean } = {}) => req('/budgets/avisos/' + encodeURIComponent(id) + '/print' + (options.order ? '?orden=1' : ''), { method: 'POST' }),
+  anuleAvisosBudget: (id, observacion) => req('/budgets/avisos/' + encodeURIComponent(id) + '/anule', { method: 'POST', body: JSON.stringify({ observacion }) }),
+  duplicateAvisosBudget: (id) => req('/budgets/avisos/' + encodeURIComponent(id) + '/duplicate', { method: 'POST' }),
+  replaceAvisosBudget: (id) => req('/budgets/avisos/' + encodeURIComponent(id) + '/replace', { method: 'POST' }),
+  addAvisosBudgetOrder: (id, order) => req('/budgets/avisos/' + encodeURIComponent(id) + '/order', { method: 'POST', body: JSON.stringify({ order }) }),
+  getAvisosBudgetSupport: (id) => req('/budgets/avisos/' + encodeURIComponent(id) + '/support'),
+  uploadAvisosBudgetSupport: (id, file) => { const formData = new FormData(); formData.append('files', file); return reqForm('/budgets/avisos/' + encodeURIComponent(id) + '/support', formData); },
+  downloadAvisosBudgetSupport: (id, filename) => reqBlob('/budgets/avisos/' + encodeURIComponent(id) + '/support/' + encodeURIComponent(filename)),
+  getAvisosBudgetDefaults: (idCliente, idServicio) => req('/budgets/avisos/defaults?idCliente=' + encodeURIComponent(idCliente || '') + '&idServicio=' + encodeURIComponent(idServicio || '')),
+  getAvisosBudgetOptions: (type, params = {}) => { const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '') as [string, string][]).toString(); return req('/budgets/avisos/options/' + encodeURIComponent(type) + (qs ? '?' + qs : '')); },
   getCostOrdersReportOptions: () => req('/reports/cost-orders/options'),
   getExpenseOrdersReportOptions: () => req('/reports/expense-orders/options'),
   downloadCostOrdersReport: (params = {}) => {

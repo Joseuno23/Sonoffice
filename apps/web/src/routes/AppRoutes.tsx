@@ -33,13 +33,16 @@ import InternalProductionBudgets from '../pages/InternalProductionBudgets';
 import InternalProductionBudgetForm from '../pages/InternalProductionBudgetForm';
 import InternalProductionBudgetPrint from '../pages/InternalProductionBudgetPrint';
 import InternalProductionBudgetSupport from '../pages/InternalProductionBudgetSupport';
+import AvisosBudgets from '../pages/AvisosBudgets';
+import AvisosBudgetForm from '../pages/AvisosBudgetForm';
+import AvisosBudgetSupport from '../pages/AvisosBudgetSupport';
+import AvisosBudgetPrint from '../pages/AvisosBudgetPrint';
 import ExpenseOrdersList from '../pages/ExpenseOrdersList';
 import ExpenseOrderForm from '../pages/ExpenseOrderForm';
 import ExpenseOrderPrint from '../pages/ExpenseOrderPrint';
 import ExpenseOrderApproveBulk from '../pages/ExpenseOrderApproveBulk';
 
 const budgetTypes = [
-  { slug: 'prensa-aviso', label: 'Prensa / Aviso' },
   { slug: 'clasificado', label: 'Clasificado' },
   { slug: 'revista', label: 'Revista' },
   { slug: 'radio', label: 'Radio' },
@@ -92,6 +95,7 @@ export default function AppRoutes() {
           </RequireAuth>
         }
       />
+      <Route path="/medios/presupuestos/prensa-aviso/:id/imprimir" element={<RequireAuth><AvisosBudgetPrint /></RequireAuth>} />
       <Route
         element={
           <RequireAuth>
@@ -139,6 +143,10 @@ export default function AppRoutes() {
         <Route path="/medios/presupuestos/produccion-interna/nuevo" element={<InternalProductionBudgetForm />} />
         <Route path="/medios/presupuestos/produccion-interna/:id/editar" element={<InternalProductionBudgetForm />} />
         <Route path="/medios/presupuestos/produccion-interna/:id/soporte-pauta" element={<InternalProductionBudgetSupport />} />
+        <Route path="/medios/presupuestos/prensa-aviso/listar" element={<AvisosBudgets />} />
+        <Route path="/medios/presupuestos/prensa-aviso/nuevo" element={<AvisosBudgetForm />} />
+        <Route path="/medios/presupuestos/prensa-aviso/:id/editar" element={<AvisosBudgetForm />} />
+        <Route path="/medios/presupuestos/prensa-aviso/:id/soporte-pauta" element={<AvisosBudgetSupport />} />
         {budgetTypes.map((budgetType) => (
           <Route key={`${budgetType.slug}-listar`} path={`/medios/presupuestos/${budgetType.slug}/listar`} element={<BudgetPlaceholder typeLabel={budgetType.label} />} />
         ))}

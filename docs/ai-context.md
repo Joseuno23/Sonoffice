@@ -668,3 +668,20 @@ una segunda barrera transaccional. La decisión se basa en `C_Ppto::Anule`, que
 desvincula la orden existente (`ordenes.doc_id = NULL`) y registra historial al
 anular; permitir una nueva impresión de orden podría crear o actualizar una
 orden que el legacy acaba de desvincular. No se modifica `Erp/`.
+
+### UI inicial de Presupuestos de Avisos tipo 1 — 2026-10-28
+
+Se agregó el slice UI de Avisos en `apps/web`: listado con búsqueda, filtros,
+paginación y acciones filtradas por `moduleActions`; formulario de cabecera y
+detalles con los campos históricos de prensa; asociación de órdenes de costo;
+soporte de carga/descarga; rutas de edición, soporte e impresión de datos. No se
+agregan controles para crear o editar incentivos: el indicador histórico de
+cabecera se muestra solo lectura. La impresión visual final queda separada, pero
+`GET /print-data` y la ruta `/imprimir` ya están conectados.
+
+- `apps/web/src/pages/AvisosBudgets.tsx`
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `apps/web/src/pages/AvisosBudgetSupport.tsx`
+- `apps/web/src/pages/AvisosBudgetPrint.tsx`
+- `apps/web/src/services/api.ts`
+- `apps/web/src/routes/AppRoutes.tsx`

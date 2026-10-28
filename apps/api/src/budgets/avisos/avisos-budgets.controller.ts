@@ -10,7 +10,7 @@ export class AvisosBudgetsController {
  @Get() list(@AuthUser() u:RequestUser,@Query() q:any){return this.service.list(q,u.roleId);}
  @Get('statuses') statuses(@AuthUser() u:RequestUser){return this.service.statuses(u.roleId);}
   @Get('defaults') defaults(@AuthUser() u:RequestUser,@Query('idCliente') client?:string,@Query('idServicio') service?:string){return this.service.defaults(u.roleId,client,service);}
- @Get('options/:type') options(@AuthUser() u:RequestUser,@Param('type') type:string,@Query('value') value?:string,@Query('clientId') clientId?:string){return this.service.options(type,clientId??value,u.roleId);}
+  @Get('options/:type') options(@AuthUser() u:RequestUser,@Param('type') type:string,@Query('value') value?:string,@Query('search') search?:string,@Query('clientId') clientId?:string){return this.service.options(type,clientId??search??value,u.roleId);}
  @Post() create(@AuthUser() u:RequestUser,@Body() b:any){return this.service.create(u.userId,u.roleId,b);}
  @Get(':id/print-data') printData(@AuthUser() u:RequestUser,@Param('id') id:string,@Query('orden') order?:string){return this.service.printData(id,u.roleId,order==='1');}
  @Get(':id/support') support(@AuthUser() u:RequestUser,@Param('id') id:string){return this.service.support(id,u.roleId);}
