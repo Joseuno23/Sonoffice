@@ -14,8 +14,8 @@ export class AvisosBudgetConfigurationService {
   async get(): Promise<AvisosBudgetConfiguration> {
     const taxes = await this.taxParameters.requiredForScope('avisos');
     const rules = await this.taxParameters.rulesForScope('avisos');
-    if (!rules.specialSpaClientId || !rules.specialSpaServiceIds?.length) {
-      throw new Error('Falta configuración scoped de SPA especial para avisos: cliente y servicios');
+    if (!rules.specialSpaClientId) {
+      throw new Error('Falta configuración scoped de SPA especial para avisos: cliente');
     }
     return {
       ...taxes,

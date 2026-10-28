@@ -15,6 +15,7 @@ const SQL_FILES = [
   'database/sql/016_seed_reports_expense_orders_menu.sql',
   'database/sql/017_seed_avisos_budget_menu_actions.sql',
   'database/sql/018_create_scoped_parameters.sql',
+  'database/sql/019_seed_avisos_scoped_defaults.sql',
 ];
 
 function parseEnvFile(filePath) {
@@ -131,6 +132,9 @@ async function main() {
     const [actionRows] = await connection.query(
       "SELECT module_code, COUNT(*) AS count FROM app_actions WHERE module_code IN ('external-production-budgets', 'internal-production-budgets', 'expense-orders', 'avisos-budgets') GROUP BY module_code ORDER BY module_code"
     );
+    const [avisosParameterRows] = await connection.query(
+      "SELECT parameter_name, parameter_value FROM sys_parameter_scoped WHERE module_code = 'avisos' ORDER BY parameter_name"
+    );
 
     console.log('');
     console.log('==> Conteo app_menus media codes');
@@ -148,6 +152,12 @@ async function main() {
     console.log('==> Conteo app_actions media modules');
     for (const row of actionRows) {
       console.log(`${row.module_code}: ${row.count}`);
+    }
+
+    console.log('');
+    console.log('==> Parámetros scoped de Avisos');
+    for (const row of avisosParameterRows) {
+      console.log(`${row.parameter_name}: ${row.parameter_value}`);
     }
   } catch (error) {
     try {

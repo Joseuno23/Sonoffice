@@ -6,6 +6,11 @@ import { FinancialTaxParameterName, FinancialTaxParameterValues } from './financ
 interface SysParameterColumnRow extends RowDataPacket { columnName: string; }
 interface SysParameterRow extends RowDataPacket { parameterKey: string | null; parameterValue: string | number | null; }
 interface ScopedParameterRow extends RowDataPacket { parameterName: string | null; parameterValue: string | number | null; }
+interface LegacyTaxColumnsRow extends RowDataPacket {
+  ivaValue: string | number | null;
+  spaValue: string | number | null;
+  ivaSpaValue: string | number | null;
+}
 
 interface SysParameterSchema {
   keyColumn: string;
@@ -33,7 +38,7 @@ export class FinancialTaxParametersRepository {
 
   async values(): Promise<Partial<Record<FinancialTaxParameterName, number>>> {
     const schema = await this.schema();
-    if (!schema) return {};
+    if (!schema) return this.valuesFromLegacyColumns();
 
     try {
       const rows = await this.db.execute<SysParameterRow[]>(
@@ -49,25 +54,26 @@ export class FinancialTaxParametersRepository {
   }
 
   async valuesForScope(scope: string): Promise<FinancialTaxParameterValues> {
+    let scopedValues: FinancialTaxParameterValues = {};
     if (await this.hasScopedTable()) {
       const scopedRows = await this.db.execute<ScopedParameterRow[]>(
         'SELECT parameter_name AS parameterName, parameter_value AS parameterValue FROM sys_parameter_scoped WHERE module_code = ?',
         [scope],
       );
-      const scopedValues = this.mapRows(scopedRows.map((row) => ({
+      scopedValues = this.mapRows(scopedRows.map((row) => ({
         parameterKey: row.parameterName,
         parameterValue: row.parameterValue,
       })), undefined, true);
-      if (Object.keys(scopedValues).length > 0) return scopedValues;
     }
 
     const schema = await this.schema();
-    if (!schema) return {};
+    if (!schema) return { ...this.valuesFromLegacyColumns(), ...scopedValues };
 
     const rows = await this.db.execute<SysParameterRow[]>(
       `SELECT ${this.identifier(schema.keyColumn)} AS parameterKey, ${this.identifier(schema.valueColumn)} AS parameterValue FROM sys_parameter`,
     );
-    return this.mapRows(rows, scope, true);
+    const legacyValues = this.mapRows(rows, undefined, true);
+    return { ...legacyValues, ...scopedValues };
   }
 
   async rulesForScope(scope: string): Promise<{ specialSpaClientId?: number; specialSpaServiceIds?: number[] }> {
@@ -164,6 +170,29 @@ export class FinancialTaxParametersRepository {
     }
 
     return values;
+  }
+
+  private async valuesFromLegacyColumns(): Promise<FinancialTaxParameterValues> {
+    try {
+      const rows = await this.db.execute<LegacyTaxColumnsRow[]>(
+        'SELECT iva AS ivaValue, spa AS spaValue, ivaspa AS ivaSpaValue FROM sys_parameter',
+      );
+      const row = rows[0];
+      if (!row) return {};
+      const values: FinancialTaxParameterValues = {};
+      for (const [name, raw] of [
+        ['iva', row.ivaValue],
+        ['spa', row.spaValue],
+        ['ivaSpa', row.ivaSpaValue],
+      ] as const) {
+        const value = Number(raw);
+        if (Number.isFinite(value)) values[name] = value;
+      }
+      return values;
+    } catch (error) {
+      console.warn('Unable to load column-based financial tax defaults from sys_parameter', error);
+      return {};
+    }
   }
 
   private normalizeKey(value: unknown): string {

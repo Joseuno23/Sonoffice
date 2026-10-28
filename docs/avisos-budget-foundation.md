@@ -6,26 +6,27 @@ unidades posteriores de API y UI.
 
 ## Configuración financiera por ambiente
 
-La API exige que `sys_parameter` tenga una sola fila válida por clave para el
-scope `avisos`. Se aceptan los nombres normalizados equivalentes siguientes:
+La API exige que `sys_parameter_scoped` tenga una sola fila válida por clave para el
+scope `avisos`. El seed 019 copia IVA, SPA e IVA SPA desde las columnas existentes de
+`sys_parameter`; si una fuente falta, el endpoint reporta la configuración faltante.
 
 | Concepto | Clave canónica recomendada |
 |---|---|
-| IVA | `presup_avisos_iva` |
-| SPA | `presup_avisos_spa` |
-| IVA SPA | `presup_avisos_iva_spa` |
-| SPA especial | `presup_avisos_special_spa` |
+| IVA | `iva` |
+| SPA | `spa` |
+| IVA SPA | `iva_spa` |
+| SPA especial | `special_spa` |
 
-También se reconocen los alias `avisos_*` y las variantes de separadores/caso que
-ya soporta el lector compartido. Los valores se leen desde la base de datos; no
-hay fallback en código para IVA, SPA, IVA SPA ni SPA especial. Si falta una clave,
-hay más de una coincidencia o el valor no es numérico, la configuración se rechaza.
+También se reconocen alias y variantes de separadores/caso que ya soporta el lector
+compartido. Los valores se leen desde la base de datos; no hay fallback en código para
+IVA, SPA, IVA SPA ni SPA especial. Si falta una clave, hay más de una coincidencia o el
+valor no es numérico, la configuración se rechaza. `special_spa_client_id` identifica
+el cliente de la regla especial; no se requiere una lista de servicios porque el legacy
+aplica la excepción por cliente.
 
-Cada ambiente debe replicar estas cuatro claves y sus valores aprobados mediante
-el mecanismo operativo vigente para `sys_parameter`. No se agrega SQL en esta
-unidad porque no se crea una columna ni se puede inventar el valor de negocio de
-ningún parámetro. La aplicación posterior debe documentar el SQL idempotente de
-los registros si el equipo decide versionarlos como configuración.
+Cada ambiente debe ejecutar, después del DDL 018, `database/sql/019_seed_avisos_scoped_defaults.sql`
+o su copia operativa en `docs/sql/019_seed_avisos_scoped_defaults.sql`. El valor especial 5%
+y el cliente 1339 quedan versionados como configuración respaldada por `V_Form_New.php`.
 
 ## Contrato congelado
 

@@ -787,3 +787,13 @@ menús y 10 acciones de Avisos, y el startup real en `PORT=3011` inicializó tod
 módulos; `GET /api/health/db` respondió conexión exitosa. No se ejecutaron mutaciones
 de presupuestos ni se modificó `Erp/`. La decisión funcional permanece: Avisos no
 permite agregar/editar incentivos y conserva históricos.
+
+### Defaults scoped de Avisos versionados — 2026-10-28
+
+El seed `database/sql/019_seed_avisos_scoped_defaults.sql`, después de 018, copia las
+columnas existentes `sys_parameter.iva`, `sys_parameter.spa` y `sys_parameter.ivaspa`
+a `sys_parameter_scoped` con `INSERT IGNORE`. También registra como configuración
+versionada la regla confirmada en legacy (`V_Form_New.php`): cliente `1339` usa SPA
+especial `5%`. No se inventa una lista de servicios; la regla de Avisos se aplica por
+cliente. Si falta una fuente, el endpoint reporta la configuración financiera faltante.
+El seed fue aplicado dos veces en `bd_medios` y resultó idempotente.

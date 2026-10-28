@@ -46,6 +46,11 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
       para `sys_parameter_scoped(module_code, parameter_name, parameter_value)`.
       El runner lo aplica después de 017 y la resolución financiera lo usa cuando existe,
       manteniendo fallback legacy para ambientes aún no actualizados.
+- [x] Se creó el seed idempotente `019_seed_avisos_scoped_defaults.sql`, ejecutado después
+      de 018: copia IVA, SPA e IVA SPA desde `sys_parameter` y versiona la regla legacy
+      de cliente 1339 con SPA especial 5%, sin modificar `sys_parameter` ni datos de negocio.
+- [x] La resolución scoped completa tasas faltantes desde `sys_parameter` existente y la
+      regla de Avisos aplica SPA especial por cliente 1339 sin inventar una lista de servicios.
 
 ## Verificación
 
@@ -54,6 +59,9 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
 - `git diff --check`
 - Seed 017 + DDL 018 aplicados localmente en `bd_medios`; segunda ejecución confirmó
   idempotencia (`2` menús y `10` acciones de Avisos).
+- Seed 019 aplicado localmente en `bd_medios`; segunda ejecución conserva los parámetros
+  scoped existentes y confirma idempotencia. La configuración resultante usa IVA 19, SPA 10,
+  IVA SPA 19 desde `sys_parameter`, y SPA especial 5 para cliente 1339.
 - Startup real `PORT=3011 npm run start:prod -w @sonoffice/api` OK; Nest inicializó
   `AvisosBudgetsModule` y `GET /api/health/db` respondió conexión exitosa.
 
@@ -65,11 +73,12 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
 
 ## Aplicación de schema y rollback lógico
 
-1. Ejecutar seeds en orden; el runner aplica `017_seed_avisos_budget_menu_actions.sql`
-   y luego `018_create_scoped_parameters.sql`.
-2. Cargar administrativamente los valores de Avisos en `sys_parameter_scoped` sin
-   hardcodearlos en el repositorio ni en este cambio. Los valores existentes de
-   `sys_parameter` no se modifican.
+1. Ejecutar seeds en orden; el runner aplica `017_seed_avisos_budget_menu_actions.sql`,
+   `018_create_scoped_parameters.sql` y luego `019_seed_avisos_scoped_defaults.sql`.
+2. Aplicar 019 para copiar los valores existentes de `sys_parameter` y registrar la
+   excepción legacy respaldada de cliente 1339. Si falta una columna/valor en origen,
+   el seed no inventa una tasa y el endpoint reporta la configuración faltante.
+   Los valores existentes de `sys_parameter` no se modifican.
 3. El rollback lógico consiste en dejar de leer `sys_parameter_scoped` y conservar la
    tabla/valores para reactivación; no se recomienda `DROP TABLE` porque elimina la
    configuración administrada. Si se requiere retirar el esquema en un ambiente vacío,

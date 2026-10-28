@@ -51,6 +51,20 @@ tabla legacy `sys_parameter` no permite claves por módulo.
 la consulta derivada en MariaDB. `sys_parameter_scoped` se crea sin valores para que
 tasas, cliente y servicios sigan siendo configuración administrable, no hardcodeada.
 
+### 2026-10-28 — Defaults scoped de Avisos desde DB
+
+**What**: Se agregó el seed 019 para copiar IVA, SPA e IVA SPA desde `sys_parameter`
+a `sys_parameter_scoped` y registrar SPA especial 5% para cliente 1339, respaldado por
+`Erp/application/views/Managerbudget/Ppto/Aviso/V_Form_New.php`.
+**Why**: El endpoint de defaults no podía iniciar con configuración scoped vacía y no
+se deben quemar tasas ni reglas de negocio en TypeScript, config o env.
+**Where**: `database/sql/019_seed_avisos_scoped_defaults.sql`,
+`docs/sql/019_seed_avisos_scoped_defaults.sql`, runner, repositorio financiero y
+configuración de Avisos.
+**Learned**: `sys_parameter` local tiene una sola fila con `iva=19`, `spa=10` e
+`ivaspa=19`; la excepción legacy de Avisos depende del cliente 1339, no de una lista
+de servicios. El seed usa `INSERT IGNORE` para no sobrescribir configuración administrada.
+
 ## Snapshot Metadata
 
 | Field | Value |
