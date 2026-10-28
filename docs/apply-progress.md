@@ -85,6 +85,12 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
 - [x] Soporte alineado con el patrón de Externa: cards, loading, límite visible,
       iconos de carga/descarga, empty state y consulta de anulados con carga
       bloqueada.
+- [x] Corrección final de revisión visual: detalles asociados a OC quedan sin
+      Editar/Eliminar y muestran readonly; el formulario de detalles usa grids/flex
+      responsivos sin perder campos; `detavi_detalle` queda como único control de
+      detalle porque legacy no tiene una columna de observación separada.
+- [x] Layout principal usa `1.85fr 1fr` con mínimos seguros, monetarios usan Inter
+      y `tabular-nums`, y el menú de tres puntos tiene hover/transición consistente.
 
 La impresión landscape y el backend no se modificaron en esta unidad.
 

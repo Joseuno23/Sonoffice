@@ -814,3 +814,18 @@ consulta de anulados pero bloqueando cargas.
 - `apps/web/src/pages/AvisosBudgetSupport.tsx`
 
 No se modificaron API, Erp, rutas, permisos, seeds ni impresión landscape.
+
+### Correcciones BLOCK finales de revisión visual — 2026-10-28
+
+Los detalles de Avisos asociados a una orden de costo ahora se presentan como
+solo lectura en la UI: no muestran Editar ni Eliminar y exhiben el indicador de
+OC asociado, en espejo del bloqueo transaccional del backend. El formulario usa
+el layout `1.85fr 1fr` con mínimos seguros y grids/flex que se adaptan a
+pantallas angostas sin omitir campos. La auditoría legacy confirmó que
+`det_avisos` solo tiene `detavi_detalle`; se eliminó la segunda etiqueta/control
+de Observación del detalle que escribía el mismo payload. Monetarios usan Inter
+con `tabular-nums` y el menú de tres puntos tiene hover/transición.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `apps/web/src/pages/AvisosBudgets.tsx`
+- `docs/apply-progress.md`

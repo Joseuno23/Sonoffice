@@ -19249,3 +19249,11 @@ Create project-level agent startup instructions and an opencode command to guide
 **Why**: User wants future agents to apply key Sonoffice migration rules from memory: legacy-first, no hardcoded business values, DB-backed menus/actions/permissions, backend permission validation, neutral Spanish, and UI consistency.
 **Where**: `.opencode/skills/sonoffice-legacy-migration/SKILL.md`, `.opencode/commands/new-module.md`, `AGENTS.md`, `docs/ai-context.md`.
 **Learned**: The skill should trigger for module migrations and functional module changes, especially with legacy CodeIgniter, menus, permissions, actions, forms, lists, prints, or seeds.</code></pre>
+
+### Corrección BLOCK visual de Avisos — 2026-10-28
+
+La UI de Avisos fue ajustada sin tocar backend ni `Erp/`: detalles asociados a
+OC son readonly y no muestran Editar/Eliminar; el formulario se adapta a
+pantallas angostas usando el patrón `1.85fr 1fr`; se eliminó el control falso de
+Observación del detalle porque legacy solo tiene `detavi_detalle`; monetarios y
+el menú de tres puntos siguen la línea visual de Externa/OC.
