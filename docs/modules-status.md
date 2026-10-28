@@ -5,8 +5,9 @@
 Estado: En verificación (API transaccional + UI inicial). La fundación,
 configuración scoped, CRUD, catálogos, cálculo, estados, OC, orden, soporte,
 duplicar, reemplazar, anular, permisos backend, rutas, listado y formulario están
-en `feature/avisos-presupuestos`. Pendiente: impresión visual final y smoke contra
-una base real.
+en `feature/avisos-presupuestos`. La impresión visual muestra el consecutivo de
+  factura relacionado cuando existe y recarga los datos después del POST de
+  impresión. Pendiente: smoke/cobertura runtime contra una base real.
 
 Hay **un módulo funcional migrado** (Mesa de ayuda). Producción Interna y Externa
 cuentan con implementación amplia, pero permanecen **En verificación** hasta

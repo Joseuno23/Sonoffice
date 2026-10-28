@@ -18,6 +18,18 @@ valores de negocio hardcodeados en el formulario.
 `presup_avisos` y recibe `ord_observacion`; por eso la migración debe conservar la
 fila relacionada desde alta, no esperar únicamente a la impresión.
 
+### 2026-10-28 — Corrección final de impresión de Avisos
+
+**What**: `printData()` ahora expone el consecutivo relacionado desde
+`factura_presup`/`facturacion`; la UI muestra `FACTURA` cuando existe y recarga
+los datos después de `POST /print` antes de abrir el diálogo.
+**Why**: Evitar que el primer documento impreso use contadores, estado u orden
+obsoletos sin duplicar el efecto secundario de impresión.
+**Where**: `apps/api/src/budgets/avisos/avisos-budgets.service.ts`,
+`apps/web/src/pages/AvisosBudgetPrint.tsx`, `docs/apply-progress.md`.
+**Learned**: La recarga posterior es solo GET; la cobertura runtime/smoke contra
+DB real sigue pendiente.
+
 ## Quick Path For A New Machine
 
 1. Read `docs/ai-context.md` first for the operational handoff rules.

@@ -746,3 +746,17 @@ presupuestos anulados. No se implementó impresión visual.
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
 - `docs/apply-progress.md`
+
+### Corrección final del flujo de impresión de Avisos — 2026-10-28
+
+`printData()` ahora expone el consecutivo de factura obtenido desde la relación
+legacy `factura_presup`/`facturacion`, y `AvisosBudgetPrint.tsx` muestra `FACTURA`
+cuando existe. Después de `POST /print`, la pantalla vuelve a consultar
+`print-data` antes de abrir el diálogo para no imprimir contadores, estado u orden
+obsoletos; la recarga es de lectura y no duplica el efecto secundario. La
+cobertura runtime/smoke sigue pendiente y no se declara ejecutada.
+
+- `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
+- `apps/web/src/pages/AvisosBudgetPrint.tsx`
+- `docs/apply-progress.md`
+- `docs/modules-status.md`

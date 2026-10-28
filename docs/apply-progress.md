@@ -32,6 +32,11 @@ Review `661567e` corregido antes de implementar impresión. No se modifica
       `print`/`print-order`, `view-anule` y bloqueo mutante de anulados.
 - [x] Los incentivos históricos se muestran únicamente cuando `print-data` los
       entrega; no se agregaron controles de incentivo.
+- [x] `printData()` devuelve el consecutivo de factura desde `factura_presup` +
+      `facturacion`, y el imprimible muestra `FACTURA` cuando existe, como legacy.
+- [x] El POST `/print` recarga `print-data` antes de abrir el diálogo de impresión,
+      para reflejar estado, contador y orden recién creados sin repetir efectos
+      secundarios.
 
 ## Verificación
 
@@ -41,6 +46,7 @@ Review `661567e` corregido antes de implementar impresión. No se modifica
 
 ## Pendiente
 
-- Smoke funcional contra una base autorizada.
+- Cobertura runtime/smoke funcional contra una base autorizada (pendiente; no se
+  presenta como ejecutada).
 - Configurar en cada ambiente los parámetros JSON de catálogos si todavía no
   existen.
