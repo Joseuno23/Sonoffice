@@ -593,5 +593,8 @@ menús, acciones, seeds ni columnas; por lo tanto no requiere SQL de esquema en
 esta unidad. Cada ambiente debe tener una única fila numérica por parámetro (se
 recomiendan `presup_avisos_iva`, `presup_avisos_spa`, `presup_avisos_iva_spa` y
 `presup_avisos_special_spa`). La API rechaza configuración ausente o ambigua y no
-usa valores de fallback. Los campos históricos de incentivos quedan representados
-en los contratos, sin habilitar su alta o edición.
+usa valores de fallback. El contrato conserva solo el indicador de cabecera
+`incentivo_x_servicio`; no expone campos de incentivo no confirmados de
+`det_avisos` ni habilita su alta o edición. Las fechas legacy
+`psav_fechafactprov` y `psav_fechfact` permanecen como campos separados hasta
+confirmar su semántica completa.

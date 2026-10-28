@@ -30,8 +30,13 @@ los registros si el equipo decide versionarlos como configuración.
 ## Contrato congelado
 
 El módulo usa tipo de presupuesto `1`, documento `aviso`, módulo de relaciones `1`
-y conserva en sus tipos los campos históricos de cabecera y detalle, incluidos
-`idCopy`, `ordenCosto`, `valorAsignadoOc` y snapshots históricos de incentivos.
+y conserva en sus tipos únicamente campos respaldados por las columnas/proyecciones
+legacy confirmadas, incluidos `idCopy`, `ordenCosto`, `valorAsignadoOc` y el
+indicador de cabecera `incentivoXServicio`. No se agregan snapshots ni campos de
+incentivo de `det_avisos`, y no se habilita su creación.
+Las fechas de facturación se mantienen separadas: `psav_fechafactprov` se expone
+como `fechaFacturacionProveedor` y `psav_fechfact` como `fechaFacturacion`; no se
+asume que ambas representen el mismo dato.
 Los estados base quedan identificados como activo `1`, impreso `5`, nota crédito
 `47` y anulado `9999`; `4`, `38` y `7` permanecen bloqueados hasta la matriz de
 transiciones del slice API. No habilita alta, edición ni endpoint para agregar

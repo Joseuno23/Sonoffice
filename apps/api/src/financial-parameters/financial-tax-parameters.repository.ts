@@ -37,6 +37,8 @@ export class FinancialTaxParametersRepository {
       const rows = await this.db.execute<SysParameterRow[]>(
         `SELECT ${this.identifier(schema.keyColumn)} AS parameterKey, ${this.identifier(schema.valueColumn)} AS parameterValue FROM sys_parameter`,
       );
+      // Retain the unscoped behavior used by existing Externa/Interna defaults.
+      // Ambiguity rejection belongs only to the scoped Avisos flow.
       return this.mapRows(rows);
     } catch (error) {
       console.warn('Unable to load financial tax defaults from sys_parameter', error);
@@ -51,7 +53,7 @@ export class FinancialTaxParametersRepository {
     const rows = await this.db.execute<SysParameterRow[]>(
       `SELECT ${this.identifier(schema.keyColumn)} AS parameterKey, ${this.identifier(schema.valueColumn)} AS parameterValue FROM sys_parameter`,
     );
-    return this.mapRows(rows, scope);
+    return this.mapRows(rows, scope, true);
   }
 
   private async schema(): Promise<SysParameterSchema | null> {
@@ -74,7 +76,7 @@ export class FinancialTaxParametersRepository {
     }
   }
 
-  private mapRows(rows: SysParameterRow[], scope?: string): FinancialTaxParameterValues {
+  private mapRows(rows: SysParameterRow[], scope?: string, rejectDuplicates = false): FinancialTaxParameterValues {
     const values: Partial<Record<FinancialTaxParameterName, number>> = {};
     const lookup = new Map<string, FinancialTaxParameterName>();
 
@@ -90,7 +92,7 @@ export class FinancialTaxParametersRepository {
       if (!name) continue;
       const value = Number(row.parameterValue);
       if (!Number.isFinite(value)) continue;
-      if (values[name] !== undefined) {
+      if (rejectDuplicates && values[name] !== undefined) {
         throw new Error(`Configuración financiera ambigua para ${name}`);
       }
       values[name] = value;

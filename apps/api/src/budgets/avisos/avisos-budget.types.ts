@@ -39,6 +39,9 @@ export interface AvisosBudgetHeaderContract extends RowDataPacket {
   cotizacion: string | null;
   observacion: string | null;
   fecha: Date | string | null;
+  /** Legacy `psav_fechafactprov`; kept separate from `psav_fechfact`. */
+  fechaFacturacionProveedor: Date | string | null;
+  /** Legacy `psav_fechfact`; its business meaning is not inferred here. */
   fechaFacturacion: Date | string | null;
   estado: number | null;
   numImpresiones: number | null;
@@ -74,12 +77,4 @@ export interface AvisosBudgetDetailContract extends RowDataPacket {
   idCopy: number | null;
   ordenCosto: number | null;
   valorAsignadoOc: number | null;
-  incentivo: number | null;
-  costoIncentivo: number | null;
-  utilidadSono: number | null;
-  utilidadProveedor: number | null;
-  incentivoArea: string | null;
-  incentivoMedio: string | null;
-  incentivoDetalle: string | null;
-  incentivoNota: string | null;
 }
