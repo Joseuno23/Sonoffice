@@ -14,6 +14,7 @@ const SQL_FILES = [
   'database/sql/015_seed_expense_orders_menu_actions.sql',
   'database/sql/016_seed_reports_expense_orders_menu.sql',
   'database/sql/017_seed_avisos_budget_menu_actions.sql',
+  'database/sql/018_create_scoped_parameters.sql',
 ];
 
 function parseEnvFile(filePath) {
@@ -128,7 +129,7 @@ async function main() {
       "SELECT code, COUNT(*) AS count FROM app_menus WHERE code LIKE 'reports.cost-orders%' OR code LIKE 'reports.expense-orders%' GROUP BY code ORDER BY code"
     );
     const [actionRows] = await connection.query(
-      "SELECT module_code, COUNT(*) AS count FROM app_actions WHERE module_code IN ('external-production-budgets', 'internal-production-budgets', 'expense-orders') GROUP BY module_code ORDER BY module_code"
+      "SELECT module_code, COUNT(*) AS count FROM app_actions WHERE module_code IN ('external-production-budgets', 'internal-production-budgets', 'expense-orders', 'avisos-budgets') GROUP BY module_code ORDER BY module_code"
     );
 
     console.log('');

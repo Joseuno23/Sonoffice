@@ -5,6 +5,7 @@ import { FinancialTaxParameterName, FinancialTaxParameterValues } from './financ
 
 interface SysParameterColumnRow extends RowDataPacket { columnName: string; }
 interface SysParameterRow extends RowDataPacket { parameterKey: string | null; parameterValue: string | number | null; }
+interface ScopedParameterRow extends RowDataPacket { parameterName: string | null; parameterValue: string | number | null; }
 
 interface SysParameterSchema {
   keyColumn: string;
@@ -26,6 +27,7 @@ const PARAMETER_KEYS: Record<FinancialTaxParameterName, string[]> = {
 @Injectable()
 export class FinancialTaxParametersRepository {
   private schemaPromise?: Promise<SysParameterSchema | null>;
+  private scopedTablePromise?: Promise<boolean>;
 
   constructor(private readonly db: DbService) {}
 
@@ -47,6 +49,18 @@ export class FinancialTaxParametersRepository {
   }
 
   async valuesForScope(scope: string): Promise<FinancialTaxParameterValues> {
+    if (await this.hasScopedTable()) {
+      const scopedRows = await this.db.execute<ScopedParameterRow[]>(
+        'SELECT parameter_name AS parameterName, parameter_value AS parameterValue FROM sys_parameter_scoped WHERE module_code = ?',
+        [scope],
+      );
+      const scopedValues = this.mapRows(scopedRows.map((row) => ({
+        parameterKey: row.parameterName,
+        parameterValue: row.parameterValue,
+      })), undefined, true);
+      if (Object.keys(scopedValues).length > 0) return scopedValues;
+    }
+
     const schema = await this.schema();
     if (!schema) return {};
 
@@ -57,18 +71,46 @@ export class FinancialTaxParametersRepository {
   }
 
   async rulesForScope(scope: string): Promise<{ specialSpaClientId?: number; specialSpaServiceIds?: number[] }> {
+    if (await this.hasScopedTable()) {
+      const scopedRows = await this.db.execute<ScopedParameterRow[]>(
+        'SELECT parameter_name AS parameterName, parameter_value AS parameterValue FROM sys_parameter_scoped WHERE module_code = ?',
+        [scope],
+      );
+      const scopedRules = this.rulesFromRows(scopedRows.map((row) => ({
+        parameterKey: row.parameterName,
+        parameterValue: row.parameterValue,
+      })), scope, true);
+      if (scopedRules.specialSpaClientId !== undefined || scopedRules.specialSpaServiceIds !== undefined) return scopedRules;
+    }
+
     const schema = await this.schema();
     if (!schema) return {};
     const rows = await this.db.execute<SysParameterRow[]>(`SELECT ${this.identifier(schema.keyColumn)} AS parameterKey, ${this.identifier(schema.valueColumn)} AS parameterValue FROM sys_parameter`);
+    return this.rulesFromRows(rows, scope);
+  }
+
+  private async hasScopedTable(): Promise<boolean> {
+    if (!this.scopedTablePromise) {
+      this.scopedTablePromise = this.db.execute<RowDataPacket[]>(
+        "SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_parameter_scoped' LIMIT 1",
+      ).then((rows) => rows.length > 0).catch((error) => {
+        console.warn('Unable to inspect scoped parameter schema', error);
+        return false;
+      });
+    }
+    return this.scopedTablePromise;
+  }
+
+  private rulesFromRows(rows: Array<{ parameterKey: string | null; parameterValue: string | number | null }>, scope: string, allowDirectNames = false): { specialSpaClientId?: number; specialSpaServiceIds?: number[] } {
     const normalized = (key: string) => this.normalizeKey(`${scope}_${key}`);
     const result: { specialSpaClientId?: number; specialSpaServiceIds?: number[] } = {};
     for (const row of rows) {
       const key = this.normalizeKey(row.parameterKey);
       const value = String(row.parameterValue ?? '');
-      if (key === normalized('special_spa_client_id') || key === this.normalizeKey(`presup_${scope}_special_spa_client_id`)) {
+      if ((allowDirectNames && key === this.normalizeKey('special_spa_client_id')) || key === normalized('special_spa_client_id') || key === this.normalizeKey(`presup_${scope}_special_spa_client_id`)) {
         const n = Number(value); if (Number.isInteger(n) && n > 0) result.specialSpaClientId = n;
       }
-      if (key === normalized('special_spa_service_ids') || key === this.normalizeKey(`presup_${scope}_special_spa_service_ids`)) {
+      if ((allowDirectNames && key === this.normalizeKey('special_spa_service_ids')) || key === normalized('special_spa_service_ids') || key === this.normalizeKey(`presup_${scope}_special_spa_service_ids`)) {
         const ids = value.split(',').map((v) => Number(v.trim())).filter((v) => Number.isInteger(v) && v > 0); if (ids.length) result.specialSpaServiceIds = ids;
       }
     }
@@ -95,7 +137,7 @@ export class FinancialTaxParametersRepository {
     }
   }
 
-  private mapRows(rows: SysParameterRow[], scope?: string, rejectDuplicates = false): FinancialTaxParameterValues {
+  private mapRows(rows: Array<{ parameterKey: string | null; parameterValue: string | number | null }>, scope?: string, rejectDuplicates = false): FinancialTaxParameterValues {
     const values: Partial<Record<FinancialTaxParameterName, number>> = {};
     const lookup = new Map<string, FinancialTaxParameterName>();
 
