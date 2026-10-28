@@ -684,4 +684,18 @@ cabecera se muestra solo lectura. La impresión visual final queda separada, per
 - `apps/web/src/pages/AvisosBudgetSupport.tsx`
 - `apps/web/src/pages/AvisosBudgetPrint.tsx`
 - `apps/web/src/services/api.ts`
+
+### Correcciones BLOCK del review UI de Avisos — 2026-10-28
+
+La UI de Avisos usa una única convención de navegación: menú `media.budgets.avisos`,
+rutas `/medios/presupuestos/avisos/*` y acciones del módulo `avisos-budgets`.
+El seed 017 migra filas antiguas `prensa-aviso` sin tocar los menús de Producción
+Interna/Externa. El detalle directo consulta `moduleActions` y deshabilita todos
+los controles de edición si el rol no tiene `edit`.
+
+El formulario muestra Observación Orden, todos los campos de prensa confirmados,
+tipo/unidad, tamaño condicionado frente a columnas × centímetros y el desglose
+legacy Valor, Total Descuento, base posterior al descuento, Total IVA, Total SPA,
+Total IVA SPA y Total. Los totales cargados provienen del backend; el cálculo
+previo a guardar usa la misma base después del descuento y no fija tasas.
 - `apps/web/src/routes/AppRoutes.tsx`

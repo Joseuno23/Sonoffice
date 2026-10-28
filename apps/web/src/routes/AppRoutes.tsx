@@ -95,7 +95,7 @@ export default function AppRoutes() {
           </RequireAuth>
         }
       />
-      <Route path="/medios/presupuestos/prensa-aviso/:id/imprimir" element={<RequireAuth><AvisosBudgetPrint /></RequireAuth>} />
+      <Route path="/medios/presupuestos/avisos/:id/imprimir" element={<RequireAuth><AvisosBudgetPrint /></RequireAuth>} />
       <Route
         element={
           <RequireAuth>
@@ -143,10 +143,10 @@ export default function AppRoutes() {
         <Route path="/medios/presupuestos/produccion-interna/nuevo" element={<InternalProductionBudgetForm />} />
         <Route path="/medios/presupuestos/produccion-interna/:id/editar" element={<InternalProductionBudgetForm />} />
         <Route path="/medios/presupuestos/produccion-interna/:id/soporte-pauta" element={<InternalProductionBudgetSupport />} />
-        <Route path="/medios/presupuestos/prensa-aviso/listar" element={<AvisosBudgets />} />
-        <Route path="/medios/presupuestos/prensa-aviso/nuevo" element={<AvisosBudgetForm />} />
-        <Route path="/medios/presupuestos/prensa-aviso/:id/editar" element={<AvisosBudgetForm />} />
-        <Route path="/medios/presupuestos/prensa-aviso/:id/soporte-pauta" element={<AvisosBudgetSupport />} />
+        <Route path="/medios/presupuestos/avisos/listar" element={<AvisosBudgets />} />
+        <Route path="/medios/presupuestos/avisos/nuevo" element={<AvisosBudgetForm />} />
+        <Route path="/medios/presupuestos/avisos/:id/editar" element={<AvisosBudgetForm />} />
+        <Route path="/medios/presupuestos/avisos/:id/soporte-pauta" element={<AvisosBudgetSupport />} />
         {budgetTypes.map((budgetType) => (
           <Route key={`${budgetType.slug}-listar`} path={`/medios/presupuestos/${budgetType.slug}/listar`} element={<BudgetPlaceholder typeLabel={budgetType.label} />} />
         ))}

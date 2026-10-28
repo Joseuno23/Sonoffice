@@ -28,7 +28,7 @@ INSERT INTO app_menus (code, parent_id, label, route, icon, sort_order, is_activ
 SELECT seed.code, parent.id, seed.label, NULL, 'file', seed.sort_order, 1
 FROM app_menus AS parent
 JOIN (
-  SELECT 'media.budgets.prensa-aviso' AS code, 'Prensa / Aviso' AS label, 10 AS sort_order UNION ALL
+  SELECT 'media.budgets.avisos' AS code, 'Avisos' AS label, 10 AS sort_order UNION ALL
   SELECT 'media.budgets.clasificado', 'Clasificado', 20 UNION ALL
   SELECT 'media.budgets.revista', 'Revista', 30 UNION ALL
   SELECT 'media.budgets.radio', 'Radio', 40 UNION ALL
@@ -49,7 +49,7 @@ INSERT INTO app_menus (code, parent_id, label, route, icon, sort_order, is_activ
 SELECT CONCAT(parent.code, '.list'), parent.id, 'Listar', CONCAT('/medios/presupuestos/', seed.slug, '/listar'), 'file', 10, 1
 FROM app_menus AS parent
 JOIN (
-  SELECT 'prensa-aviso' AS slug, 'media.budgets.prensa-aviso' AS parent_code UNION ALL
+  SELECT 'avisos' AS slug, 'media.budgets.avisos' AS parent_code UNION ALL
   SELECT 'clasificado', 'media.budgets.clasificado' UNION ALL
   SELECT 'revista', 'media.budgets.revista' UNION ALL
   SELECT 'radio', 'media.budgets.radio' UNION ALL
@@ -81,8 +81,8 @@ FROM app_menus AS menu
 WHERE menu.code IN (
   'media',
   'media.budgets',
-  'media.budgets.prensa-aviso',
-  'media.budgets.prensa-aviso.list',
+  'media.budgets.avisos',
+  'media.budgets.avisos.list',
   'media.budgets.clasificado',
   'media.budgets.clasificado.list',
   'media.budgets.revista',
