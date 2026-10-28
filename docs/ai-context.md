@@ -828,6 +828,14 @@ No se tocaron `Erp/`, payloads, permisos ni reglas legacy.
 - `apps/web/src/pages/AvisosBudgets.tsx`
 - `apps/web/src/pages/AvisosBudgetSupport.tsx`
 
+### Correcciones finales del listado de Avisos — 2026-10-28
+
+El listado conserva el footer estándar de Producción Externa/Órdenes de costo,
+con rango, contador de página, iconos, estados `disabled` y navegación anterior/
+siguiente. Cuando no hay resultados, muestra el mensaje contextual y permite
+limpiar los filtros activos con el botón alineado al patrón hermano. No se
+modificaron backend, payloads, permisos, campos ni reglas legacy.
+
 ### Correcciones BLOCK finales de revisión visual — 2026-10-28
 
 Los detalles de Avisos asociados a una orden de costo ahora se presentan como

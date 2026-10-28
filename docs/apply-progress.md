@@ -95,6 +95,11 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
       apellido del usuario creador con el placeholder existente, el total del listado
       usa explícitamente Inter/tabular-nums, el menú de tres puntos replica el hover
       de Externa/OC y Soporte usa el layout asimétrico responsive del componente hermano.
+- [x] El listado de Avisos mantiene el footer estándar de Externa/OC: rango de
+      resultados, contador de página, botones Anterior/Siguiente con iconos y estados
+      disabled; los chips de filtro conservan la transición visual del patrón hermano.
+- [x] Cuando la consulta no devuelve resultados se muestra el mensaje contextual y,
+      si hay filtros activos, el botón `Limpiar filtros` con el estilo de Externa/OC.
 
 La impresión landscape y el backend no se modificaron en esta unidad.
 
