@@ -797,3 +797,20 @@ versionada la regla confirmada en legacy (`V_Form_New.php`): cliente `1339` usa 
 especial `5%`. No se inventa una lista de servicios; la regla de Avisos se aplica por
 cliente. Si falta una fuente, el endpoint reporta la configuración financiera faltante.
 El seed fue aplicado dos veces en `bd_medios` y resultó idempotente.
+
+### Corrección visual completa de Avisos — 2026-10-28
+
+El listado, formulario y soporte de Presupuestos de Avisos fueron alineados con la
+línea visual vigente de Producción Externa y Órdenes de costo. El listado ahora usa
+filtros/chips, tabla con fecha y usuario, badges, menú de tres puntos, diálogos
+compartidos, skeleton, estado vacío y footer estándar. El formulario conserva los
+campos legacy de cabecera y prensa, OC, observaciones, cálculo, fechas, `cargado` y
+modo solo lectura, sin agregar incentivos editables; los `SearchSelect` soportan
+teclado. Soporte usa cards, límite de 10 MB e iconos de carga/descarga, permitiendo
+consulta de anulados pero bloqueando cargas.
+
+- `apps/web/src/pages/AvisosBudgets.tsx`
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `apps/web/src/pages/AvisosBudgetSupport.tsx`
+
+No se modificaron API, Erp, rutas, permisos, seeds ni impresión landscape.

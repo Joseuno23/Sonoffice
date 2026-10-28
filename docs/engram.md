@@ -65,6 +65,19 @@ configuración de Avisos.
 `ivaspa=19`; la excepción legacy de Avisos depende del cliente 1339, no de una lista
 de servicios. El seed usa `INSERT IGNORE` para no sobrescribir configuración administrada.
 
+### 2026-10-28 — Corrección visual completa de Avisos
+
+**What**: Se alinearon listado, formulario y soporte de Avisos con los patrones
+visuales de Producción Externa y Órdenes de costo.
+**Why**: La auditoría confirmó desalineación visual; se pidió una corrección UI-only
+sin cambiar payload, reglas legacy, permisos, rutas ni impresión landscape.
+**Where**: `apps/web/src/pages/AvisosBudgets.tsx`, `AvisosBudgetForm.tsx`,
+`AvisosBudgetSupport.tsx`, `docs/ai-context.md`, `docs/modules-status.md` y
+`docs/apply-progress.md`.
+**Learned**: Las acciones de fila deben seguir viniendo de `row.actions` y los
+anulados pueden consultar soporte, pero nunca cargar archivos; el formulario no
+debe exponer incentivos editables aunque conserve históricos.
+
 ## Snapshot Metadata
 
 | Field | Value |

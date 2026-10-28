@@ -71,6 +71,23 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
 - Configurar en cada ambiente los parámetros JSON de catálogos si todavía no
   existen.
 
+## Corrección visual
+
+- [x] Listado alineado con Externa/OC: filtros abiertos, chips dinámicos, tabla,
+      badges, fecha bajo número, usuario, menú de tres puntos, skeleton, empty
+      state, limpieza de filtros y footer/paginación estándar.
+- [x] `window.prompt`/`window.confirm` reemplazados por `ConfirmDialog`, con
+      `ToastMessage` para resultados y permisos/acciones existentes intactos.
+- [x] Formulario visualmente alineado con cards, breadcrumb/header, estados
+      readonly, SearchSelect con teclado, detalle de prensa, OC, observaciones y
+      totales; se conservan payload, reglas, fechas, contrato, medio, `cargado` y
+      campos legacy, sin incentivos editables.
+- [x] Soporte alineado con el patrón de Externa: cards, loading, límite visible,
+      iconos de carga/descarga, empty state y consulta de anulados con carga
+      bloqueada.
+
+La impresión landscape y el backend no se modificaron en esta unidad.
+
 ## Aplicación de schema y rollback lógico
 
 1. Ejecutar seeds en orden; el runner aplica `017_seed_avisos_budget_menu_actions.sql`,
