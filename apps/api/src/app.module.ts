@@ -20,6 +20,7 @@ import { DbModule } from './db/db.module';
 import { ExternalProductionBudgetsModule } from './budgets/external-production/external-production-budgets.module';
 import { InternalProductionBudgetsModule } from './budgets/internal-production/internal-production-budgets.module';
 import { ExpenseOrdersModule } from './expense-orders/expense-orders.module';
+import { AvisosBudgetsModule } from './budgets/avisos/avisos-budgets.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { ExpenseOrdersModule } from './expense-orders/expense-orders.module';
     ExternalProductionBudgetsModule,
     InternalProductionBudgetsModule,
     ExpenseOrdersModule,
+    AvisosBudgetsModule,
   ],
   controllers: [HealthController],
 })

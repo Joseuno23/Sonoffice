@@ -582,3 +582,16 @@ revisar esos consumidores.
   `total_cobrado`, `sys_oc_ppto`, `valor_asignado_oc`, `ordcos_id` y estados.
 - Confirmar duplicar/reemplazar, soportes y contenido de impresión contra legacy.
   No se inventa resultado sin esa ejecución.
+
+## Fundación de Presupuestos de Avisos tipo 1 — 2026-10-28
+
+La primera unidad autónoma de la migración de Avisos quedó en la rama
+`feature/avisos-presupuestos`. Agrega el módulo base y contratos de cabecera/detalle
+en `apps/api/src/budgets/avisos/`, además de resolución estricta de IVA, SPA, IVA
+SPA y SPA especial desde `sys_parameter` con scope `avisos`. No agrega endpoints,
+menús, acciones, seeds ni columnas; por lo tanto no requiere SQL de esquema en
+esta unidad. Cada ambiente debe tener una única fila numérica por parámetro (se
+recomiendan `presup_avisos_iva`, `presup_avisos_spa`, `presup_avisos_iva_spa` y
+`presup_avisos_special_spa`). La API rechaza configuración ausente o ambigua y no
+usa valores de fallback. Los campos históricos de incentivos quedan representados
+en los contratos, sin habilitar su alta o edición.

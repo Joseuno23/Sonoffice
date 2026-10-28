@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { RowDataPacket } from 'mysql2';
 import { DbService } from '../db/db.service';
-import { FinancialTaxParameterName } from './financial-tax-parameters.types';
+import { FinancialTaxParameterName, FinancialTaxParameterValues } from './financial-tax-parameters.types';
 
 interface SysParameterColumnRow extends RowDataPacket { columnName: string; }
 interface SysParameterRow extends RowDataPacket { parameterKey: string | null; parameterValue: string | number | null; }
@@ -44,6 +44,16 @@ export class FinancialTaxParametersRepository {
     }
   }
 
+  async valuesForScope(scope: string): Promise<FinancialTaxParameterValues> {
+    const schema = await this.schema();
+    if (!schema) return {};
+
+    const rows = await this.db.execute<SysParameterRow[]>(
+      `SELECT ${this.identifier(schema.keyColumn)} AS parameterKey, ${this.identifier(schema.valueColumn)} AS parameterValue FROM sys_parameter`,
+    );
+    return this.mapRows(rows, scope);
+  }
+
   private async schema(): Promise<SysParameterSchema | null> {
     if (!this.schemaPromise) this.schemaPromise = this.loadSchema();
     return this.schemaPromise;
@@ -64,19 +74,26 @@ export class FinancialTaxParametersRepository {
     }
   }
 
-  private mapRows(rows: SysParameterRow[]): Partial<Record<FinancialTaxParameterName, number>> {
+  private mapRows(rows: SysParameterRow[], scope?: string): FinancialTaxParameterValues {
     const values: Partial<Record<FinancialTaxParameterName, number>> = {};
     const lookup = new Map<string, FinancialTaxParameterName>();
 
     for (const [name, keys] of Object.entries(PARAMETER_KEYS) as [FinancialTaxParameterName, string[]][]) {
-      for (const key of keys) lookup.set(this.normalizeKey(key), name);
+      const scopedKeys = scope
+        ? keys.flatMap((key) => [`${scope}_${key}`, `presup_${scope}_${key}`])
+        : keys;
+      for (const key of scopedKeys) lookup.set(this.normalizeKey(key), name);
     }
 
     for (const row of rows) {
       const name = lookup.get(this.normalizeKey(row.parameterKey));
-      if (!name || values[name] !== undefined) continue;
+      if (!name) continue;
       const value = Number(row.parameterValue);
-      if (Number.isFinite(value)) values[name] = value;
+      if (!Number.isFinite(value)) continue;
+      if (values[name] !== undefined) {
+        throw new Error(`Configuración financiera ambigua para ${name}`);
+      }
+      values[name] = value;
     }
 
     return values;
