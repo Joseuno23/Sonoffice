@@ -11,10 +11,10 @@ export class ExternalProductionBudgetsController {
   constructor(private readonly service: ExternalProductionBudgetsService) {}
 
   @Get() list(@AuthUser() user: RequestUser, @Query() query: any) { return this.service.list(query, user.roleId); }
-  @Get('statuses') statuses() { return this.service.statuses(); }
-  @Get('defaults') defaults(@Query('idCliente') idCliente?: string, @Query('idServicio') idServicio?: string) { return this.service.defaults(idCliente, idServicio); }
-  @Get('options/:type') options(@Param('type') type: string, @Query('search') search?: string, @Query('clientId') clientId?: string) { return this.service.options(type, clientId ?? search); }
-  @Get('incentives') incentives(@Query() query: any) { return this.service.incentives(query); }
+  @Get('statuses') statuses(@AuthUser() user: RequestUser) { return this.service.statuses(user.roleId); }
+  @Get('defaults') defaults(@AuthUser() user: RequestUser, @Query('idCliente') idCliente?: string, @Query('idServicio') idServicio?: string) { return this.service.defaults(idCliente, idServicio, user.roleId); }
+  @Get('options/:type') options(@AuthUser() user: RequestUser, @Param('type') type: string, @Query('search') search?: string, @Query('clientId') clientId?: string) { return this.service.options(type, clientId ?? search, user.roleId); }
+  @Get('incentives') incentives(@AuthUser() user: RequestUser, @Query() query: any) { return this.service.incentives(query, user.roleId); }
   @Post() create(@AuthUser() user: RequestUser, @Body() body: any) { return this.service.create(user.userId, user.roleId, body); }
   @Get(':id/print-data') printData(@AuthUser() user: RequestUser, @Param('id') id: string, @Query('orden') orden?: string) { return this.service.printData(id, user.roleId, orden); }
   @Get(':id/support') support(@AuthUser() user: RequestUser, @Param('id') id: string) { return this.service.support(id, user.roleId); }

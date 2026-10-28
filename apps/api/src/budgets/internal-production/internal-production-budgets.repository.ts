@@ -298,17 +298,17 @@ export class InternalProductionBudgetsRepository {
   }
 
   async duplicate(id: number, userId: number): Promise<number | 'not-found' | 'sequence-not-found'> {
-    return this.copyBudget(id, userId, 'Duplicado del Presupuesto');
+    return this.copyBudget(id, userId, 'Duplicado del Presupuesto', false);
   }
 
   async replace(id: number, userId: number): Promise<number | 'not-found' | 'invalid-state' | 'sequence-not-found'> {
     const source = (await this.db.execute<(RowDataPacket & { state: number })[]>(`SELECT psin_estado AS state FROM presup_prodi WHERE psin_id = ?`, [id]))[0];
     if (!source) return 'not-found';
     if (Number(source.state) !== this.creditNote) return 'invalid-state';
-    return this.copyBudget(id, userId, 'Reemplazo del Presupuesto');
+    return this.copyBudget(id, userId, 'Reemplazo del Presupuesto', true);
   }
 
-  private async copyBudget(id: number, userId: number, prefix: string): Promise<number | 'not-found' | 'sequence-not-found'> {
+  private async copyBudget(id: number, userId: number, prefix: string, transferCostOrderLinks: boolean): Promise<number | 'not-found' | 'sequence-not-found'> {
     return this.db.transaction(async (connection) => {
       const [source] = await connection.execute<(RowDataPacket & { id: number })[]>(`SELECT psin_id AS id FROM presup_prodi WHERE psin_id = ? FOR UPDATE`, [id]);
       if (source.length !== 1) return 'not-found';
@@ -317,7 +317,24 @@ export class InternalProductionBudgetsRepository {
       const newId = Number(seq[0].consecutivo ?? 0) + 1;
       const [insert] = await connection.execute<ResultSetHeader>(`INSERT INTO presup_prodi (psin_id, psin_fechpresup, presup_fechacrea, psin_estado, usr_id_crea, usr_id_mod, pvcl_id_clie, pvcl_id_prov, camp_id, pdcl_id, cod_ser, contrato, cod_dpto, id_ciudad, psin_numorden, psin_numcotizacion, psin_observa, psin_desc, psin_iva, psin_valor, psin_total, num_impresiones) SELECT ?, CURDATE(), NOW(), ?, ?, ?, pvcl_id_clie, 0, camp_id, pdcl_id, cod_ser, contrato, cod_dpto, id_ciudad, psin_numorden, psin_numcotizacion, CONCAT(COALESCE(psin_observa, ''), ' ', ?, ' ', psin_id), psin_desc, psin_iva, psin_valor, psin_total, -1 FROM presup_prodi WHERE psin_id = ?`, [newId, this.active, userId, userId, prefix, id]);
       if (insert.affectedRows !== 1) return 'not-found';
-      await connection.execute<ResultSetHeader>(`INSERT INTO det_prodi (psin_id, dpsin_detalle, dpsin_cant, dpsin_valor, dpsin_total, dpsin_ordaumento, tpsv_id, unidad, dpsin_observ) SELECT ?, dpsin_detalle, dpsin_cant, dpsin_valor, dpsin_total, dpsin_ordaumento, tpsv_id, unidad, dpsin_observ FROM det_prodi WHERE psin_id = ?`, [newId, id]);
+      const [details] = await connection.execute<(RowDataPacket & { oldId: number })[]>(
+        `SELECT dpsin_id AS oldId FROM det_prodi WHERE psin_id = ? ORDER BY dpsin_id`,
+        [id],
+      );
+      for (const detail of details) {
+        const detailInsert = transferCostOrderLinks
+          ? await connection.execute<ResultSetHeader>(
+            `INSERT INTO det_prodi (psin_id, dpsin_detalle, dpsin_cant, dpsin_valor, dpsin_total, dpsin_ordaumento, tpsv_id, unidad, dpsin_observ, valor_asignado_oc, ordcos_id) SELECT ?, dpsin_detalle, dpsin_cant, dpsin_valor, dpsin_total, dpsin_ordaumento, tpsv_id, unidad, dpsin_observ, valor_asignado_oc, ordcos_id FROM det_prodi WHERE psin_id = ? AND dpsin_id = ?`,
+            [newId, id, detail.oldId],
+          )
+          : await connection.execute<ResultSetHeader>(
+            `INSERT INTO det_prodi (psin_id, dpsin_detalle, dpsin_cant, dpsin_valor, dpsin_total, dpsin_ordaumento, tpsv_id, unidad, dpsin_observ) SELECT ?, dpsin_detalle, dpsin_cant, dpsin_valor, dpsin_total, dpsin_ordaumento, tpsv_id, unidad, dpsin_observ FROM det_prodi WHERE psin_id = ? AND dpsin_id = ?`,
+            [newId, id, detail.oldId],
+          );
+        if (transferCostOrderLinks) {
+          await connection.execute<ResultSetHeader>(`UPDATE sys_oc_ppto SET id_ppto = ?, id_detalle_ppto = ? WHERE id_detalle_ppto = ? AND modulo = ?`, [newId, detailInsert[0].insertId, detail.oldId, this.type]);
+        }
+      }
       await connection.execute<ResultSetHeader>(`UPDATE sys_consecutivos SET consecutivo = ? WHERE tipo = 'presupuesto'`, [newId]);
       return newId;
     });

@@ -58,17 +58,23 @@ export class InternalProductionBudgetsService {
     } catch (error) { return this.error(error); }
   }
 
-  async statuses(): Promise<ApiResponse<any>> {
+  async statuses(roleId = 0): Promise<ApiResponse<any>> {
+    const forbidden = await this.requireModuleAccess(roleId);
+    if (forbidden) return forbidden;
     try { return { success: true, data: await this.repository.statuses(), message: null }; }
     catch (error) { return this.error(error); }
   }
 
-  async defaults(_idCliente?: unknown, _idServicio?: unknown): Promise<ApiResponse<any>> {
+  async defaults(_idCliente?: unknown, _idServicio?: unknown, roleId = 0): Promise<ApiResponse<any>> {
+    const forbidden = await this.requireModuleAccess(roleId);
+    if (forbidden) return forbidden;
     const defaults = await this.financialTaxDefaults();
     return { success: true, data: { iva: defaults.iva, spa: 0, ivaSpa: 0, editableIncentiveCostServiceIds: [] }, message: null };
   }
 
-  async options(type: string, value?: unknown): Promise<ApiResponse<any>> {
+  async options(type: string, value?: unknown, roleId = 0): Promise<ApiResponse<any>> {
+    const forbidden = await this.requireModuleAccess(roleId);
+    if (forbidden) return forbidden;
     try {
       if (!['clients', 'providers', 'services', 'campaigns', 'products', 'departments', 'cities', 'contracts'].includes(type)) return this.fail('Catálogo inválido');
       if ((type === 'campaigns' || type === 'products' || type === 'contracts') && !this.toPositive(value)) return { success: true, data: [], message: null };
@@ -89,7 +95,10 @@ export class InternalProductionBudgetsService {
     } catch (error) { return this.error(error); }
   }
 
-  async incentives(_query: any): Promise<ApiResponse<any>> {
+  async incentives(roleId = 0): Promise<ApiResponse<any>> {
+    const forbidden = await this.requireModuleAccess(roleId);
+    if (forbidden) return forbidden;
+    // La ausencia de incentivos es una decisión funcional aprobada para Interna.
     return { success: true, data: [], message: null };
   }
 

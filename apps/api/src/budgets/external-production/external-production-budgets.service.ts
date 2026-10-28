@@ -58,12 +58,16 @@ export class ExternalProductionBudgetsService {
     } catch (error) { return this.error(error); }
   }
 
-  async statuses(): Promise<ApiResponse<any>> {
+  async statuses(roleId = 0): Promise<ApiResponse<any>> {
+    const forbidden = await this.requireModuleAccess(roleId);
+    if (forbidden) return forbidden;
     try { return { success: true, data: await this.repository.statuses(), message: null }; }
     catch (error) { return this.error(error); }
   }
 
-  async defaults(idCliente?: unknown, idServicio?: unknown): Promise<ApiResponse<any>> {
+  async defaults(idCliente?: unknown, idServicio?: unknown, roleId = 0): Promise<ApiResponse<any>> {
+    const forbidden = await this.requireModuleAccess(roleId);
+    if (forbidden) return forbidden;
     const clientId = this.toPositive(idCliente);
     const serviceId = this.toPositive(idServicio);
     const defaults = await this.financialTaxDefaults();
@@ -71,7 +75,9 @@ export class ExternalProductionBudgetsService {
     return { success: true, data: { iva: defaults.iva, spa: special ? defaults.specialSpa : defaults.spa, ivaSpa: defaults.ivaSpa, editableIncentiveCostServiceIds: this.config.editableIncentiveCostServiceIds }, message: null };
   }
 
-  async options(type: string, value?: unknown): Promise<ApiResponse<any>> {
+  async options(type: string, value?: unknown, roleId = 0): Promise<ApiResponse<any>> {
+    const forbidden = await this.requireModuleAccess(roleId);
+    if (forbidden) return forbidden;
     try {
       if (!['clients', 'providers', 'services', 'campaigns', 'products', 'contracts'].includes(type)) return this.fail('Catálogo inválido');
       if ((type === 'campaigns' || type === 'products' || type === 'contracts') && !this.toPositive(value)) return { success: true, data: [], message: null };
@@ -91,7 +97,9 @@ export class ExternalProductionBudgetsService {
     } catch (error) { return this.error(error); }
   }
 
-  async incentives(query: any): Promise<ApiResponse<any>> {
+  async incentives(query: any, roleId = 0): Promise<ApiResponse<any>> {
+    const forbidden = await this.requireModuleAccess(roleId);
+    if (forbidden) return forbidden;
     const clientId = this.toPositive(query.idCliente);
     const providerId = this.toPositive(query.idProveedor);
     const serviceId = this.toPositive(query.idServicio);

@@ -43,6 +43,24 @@ Each entry includes the Engram ID, creation date, type, title, optional topic ke
 
 ## Manual Additions After Snapshot
 
+### 2026-10-28 — Correcciones seguras de Producción Interna y Externa
+
+**What**: Se reforzó la autorización backend de catálogos, defaults, estados e
+incentivos de Producción Interna/Externa y se corrigió Reemplazar/Duplicar en
+Producción Interna para transferir asociaciones de OC solo cuando corresponde.
+
+**Why**: La auditoría encontró endpoints auxiliares sin validación de menú y que
+el reemplazo interno podía dejar `sys_oc_ppto` apuntando al presupuesto anterior;
+además, el usuario aprobó excluir incentivos de Producción Interna.
+
+**Where**: `apps/api/src/budgets/{external-production,internal-production}/`,
+`docs/ai-context.md`, `docs/modules-status.md`.
+
+**Learned**: Legacy `updateRelation` transfiere relaciones al reemplazar Interna,
+pero la copia legacy no arrastra asignaciones de OC. La exclusión de incentivos
+internos es una decisión nueva: consumidores legacy genéricos como
+`M_Incentives::GetPpto('7')` deben revisarse antes de afirmar paridad.
+
 ### 2026-10-07 — Órdenes de gastos OG-007/008/009
 
 **What**: Se corrigió la persistencia de creación de Órdenes de gastos para no forzar `ord_gastos.tpsv_id = NULL` cuando el formulario no envía servicio y para insertar detalles con `det_ordgasto.tpsrv_id = 0`; también se alineó el imprimible con el patrón visual de `CostOrderPrint` y se validó que estados usen `cat_estados`.

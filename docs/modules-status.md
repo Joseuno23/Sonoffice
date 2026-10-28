@@ -1,6 +1,8 @@
 # Estado de módulos
 
-Hay **un módulo funcional migrado** (Mesa de ayuda). El resto es infraestructura base, andamiaje o pantallas sin migración funcional confirmada.
+Hay **un módulo funcional migrado** (Mesa de ayuda). Producción Interna y Externa
+cuentan con implementación amplia, pero permanecen **En verificación** hasta
+ejecutar evidencia funcional contra API/DB real.
 
 > **Regla de clasificación.** No se marca un módulo como *Migrado* solo porque exista una pantalla o un endpoint. Migrado significa: backend + frontend + verificación funcional confirmada contra su fuente de verdad.
 
@@ -10,6 +12,8 @@ Hay **un módulo funcional migrado** (Mesa de ayuda). El resto es infraestructur
 |--------|--------|---------|----------|-------|-----------|
 | Infraestructura | Base disponible | NestJS con `/api`, `DbService`, `GET /api/health/db` | React/Vite/TS/Tailwind base | Health DB validado manualmente | Definir estrategia de tests |
 | **Mesa de ayuda (Helpdesk)** | **Migrado funcional (con cambios vs legacy)** | `apps/api/src/helpdesk/` completo | `apps/web/src/pages/Helpdesk.tsx` | Sin tests automatizados | Ejecutar SQL `004`, definir tests. Ver `docs/helpdesk-changes-vs-legacy.md` |
+| **Presupuesto Producción Externa** | **En verificación** | `apps/api/src/budgets/external-production/` — CRUD, estados, impresión, soportes, OC, orden externa y permisos backend | `ExternalProductionBudgets`, `ExternalProductionBudgetForm/Print/Support` | Sin tests automatizados | Aplicar/verificar seeds `012`/`013`; smoke con rol no-root y DB real; comparar impresión, Add Orden, anulación/reversa, duplicar/reemplazar y soportes contra legacy |
+| **Presupuesto Producción Interna** | **En verificación** | `apps/api/src/budgets/internal-production/` — CRUD, estados, impresión, soportes, OC y permisos backend; sin `ordenes` | Reutiliza pantallas de Producción Externa con flujo interno | Sin tests automatizados | Aplicar/verificar seeds `012`/`014`; smoke con rol no-root y DB real; validar reversa/reemplazo de OC. Incentivos excluidos por decisión aprobada; revisar consumidores legacy antes de prometer paridad |
 | Autenticación / Login | Funcional | `apps/api/src/auth/` (login contra base legacy, recuperación con Brevo, guards) | `apps/web/src/pages/Login.tsx` | Validado manualmente | Confirmar estrategia final de autorización |
 | Órdenes (Orders) | Andamiaje (datos mock) | `apps/api/src/orders/` con `data.ts` (generadores) | `OrdersList`, `OrderDetail`, `OrderForm` | No | No migrado: usa datos generados, falta inventario legacy |
 | Sistema (Usuarios/Roles/Menús) | Pantallas/endpoints base | `system-users`, `roles`, `menus` | `SystemUsers`, `SystemRoles`, `SystemMenus` | No | Confirmar equivalencia funcional por submódulo |

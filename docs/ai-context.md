@@ -540,3 +540,45 @@ Primer prompt recomendado al agente de Windows:
 
 > Leé `docs/ai-context.md`, revisá `git status` y `git log --oneline -10`, y antes
 > de tocar código explicame qué entendiste del estado actual del proyecto.
+
+## Validación final de Producción Interna y Externa — 2026-10-28
+
+La auditoría previa y la revisión de correcciones dejan ambos módulos en estado
+**En verificación**, no como *Migrado funcional*: existe cobertura amplia de
+backend, frontend, impresión, soportes, duplicar, reemplazar, anular, asociación
+con órdenes de costo y permisos, pero no existe todavía evidencia de smoke/E2E
+contra una base real ni una matriz completa de paridad ejecutada.
+
+### Decisión funcional aprobada: incentivos en Producción Interna
+
+Producción Interna **no maneja incentivos** en el flujo nuevo. La agencia presta
+internamente el servicio y no existe proveedor externo. Es una exclusión funcional
+aprobada, no una afirmación de paridad literal con todos los consumidores legacy:
+`M_Incentives::GetPpto('7')` y la lógica genérica de `C_Ppto::AddDetail` todavía
+contemplan el tipo 7 en legacy, aunque la vista interna no muestra controles.
+La migración fuerza incentivo a cero, no expone controles ni imprime esa columna,
+y no debe prometer paridad con liquidaciones/reportes legacy de incentivos hasta
+revisar esos consumidores.
+
+### Correcciones aplicadas sin tocar `Erp/`
+
+- Los catálogos, defaults, estados e incentivos de ambos módulos ahora validan
+  acceso al menú en backend.
+- El endpoint interno de incentivos permanece únicamente como respuesta vacía
+  compatible con la pantalla compartida y valida permiso; no representa soporte
+  funcional de incentivos.
+- Reemplazar un presupuesto interno conserva `sys_oc_ppto` con los nuevos
+  detalles, como el consumidor legacy `updateRelation`; duplicar ya no copia
+  valores/asociaciones de órdenes de costo que no se transfieren.
+
+### Pendientes que requieren API/DB real
+
+- Aplicar de forma aprobada los seeds `012`, `013` y `014` en cada entorno y
+  comprobar permisos con un rol no-root; el dry-run no confirma la base.
+- Ejecutar smoke funcional de alta/edición, estados e impresión. `Add Orden`
+  externo debe crear/consultar `ordenes`; Interna solo actualiza
+  `presup_prodi.psin_numorden` y no crea `ordenes`.
+- Probar asociación, borrado, anulación y reemplazo de OC, incluyendo reversa de
+  `total_cobrado`, `sys_oc_ppto`, `valor_asignado_oc`, `ordcos_id` y estados.
+- Confirmar duplicar/reemplazar, soportes y contenido de impresión contra legacy.
+  No se inventa resultado sin esa ejecución.
