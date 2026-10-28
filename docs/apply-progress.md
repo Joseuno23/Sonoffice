@@ -91,6 +91,10 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
       detalle porque legacy no tiene una columna de observación separada.
 - [x] Layout principal usa `1.85fr 1fr` con mínimos seguros, monetarios usan Inter
       y `tabular-nums`, y el menú de tres puntos tiene hover/transición consistente.
+- [x] Correcciones finales del review: la búsqueda del listado incluye nombre y
+      apellido del usuario creador con el placeholder existente, el total del listado
+      usa explícitamente Inter/tabular-nums, el menú de tres puntos replica el hover
+      de Externa/OC y Soporte usa el layout asimétrico responsive del componente hermano.
 
 La impresión landscape y el backend no se modificaron en esta unidad.
 

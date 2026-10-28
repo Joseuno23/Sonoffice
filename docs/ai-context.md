@@ -815,6 +815,19 @@ consulta de anulados pero bloqueando cargas.
 
 No se modificaron API, Erp, rutas, permisos, seeds ni impresión landscape.
 
+### Correcciones finales del review visual de Avisos — 2026-10-28
+
+El predicado del listado incluye ahora el usuario creador (`usuarios.usr_nombre` +
+`usr_apellido`) manteniendo el placeholder de búsqueda. El total usa explícitamente
+Inter con `tabular-nums`, el botón de tres puntos replica exactamente el hover y la
+transición de Producción Externa/Órdenes de costo, y Soporte usa el layout asimétrico
+responsive del componente hermano (`minmax(280px, .85fr)` / `minmax(360px, 1.15fr)`).
+No se tocaron `Erp/`, payloads, permisos ni reglas legacy.
+
+- `apps/api/src/budgets/avisos/avisos-budgets.repository.ts`
+- `apps/web/src/pages/AvisosBudgets.tsx`
+- `apps/web/src/pages/AvisosBudgetSupport.tsx`
+
 ### Correcciones BLOCK finales de revisión visual — 2026-10-28
 
 Los detalles de Avisos asociados a una orden de costo ahora se presentan como
