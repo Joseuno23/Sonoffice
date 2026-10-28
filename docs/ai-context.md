@@ -633,3 +633,19 @@ SPA, IVA SPA y SPA especial desde parámetros scoped en `sys_parameter`, incluye
 defaults hardcodeados de Externa. Las fechas recibidas en
 `psav_fechafactprov`/`psav_fechfact` se validan y preservan al crear. No se modifica
 `Erp/`, no se ejecutan seeds reales ni mutaciones DB, y la UI continúa pendiente.
+
+### Correcciones BLOCK del review 6265f1d — 2026-10-28
+
+La revisión posterior confirmó y corrigió cuatro riesgos del slice API. Alta y
+edición de cabecera ya no escriben `ordenes`; `Add Orden` solo actualiza
+`presup_avisos.psav_numorden` y la tabla legacy se crea/actualiza únicamente al
+imprimir la orden. Reemplazar ahora copia cabecera/detalles, transfiere los
+vínculos `sys_oc_ppto` y recalcula saldos dentro de una sola transacción, sin
+consultar vínculos después de moverlos. Los accesos a listados de historial,
+órdenes, soportes e impresión de documentos anulados aplican `view-anule`, pero
+los listados activos excluyen anulados para no bloquear casos legítimos.
+
+La revisión de `C_Ppto.php` y `M_Manager.php` confirmó que duplicar y reemplazar
+reinician `psav_fecha`, `psav_fechafactprov` y `psav_fechfact` a la fecha actual;
+la implementación conserva esa regla legacy. No se modificó `Erp/`, no se
+ejecutaron seeds reales ni mutaciones DB, y la UI continúa pendiente.
