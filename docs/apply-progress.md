@@ -100,6 +100,18 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
       disabled; los chips de filtro conservan la transición visual del patrón hermano.
 - [x] Cuando la consulta no devuelve resultados se muestra el mensaje contextual y,
       si hay filtros activos, el botón `Limpiar filtros` con el estilo de Externa/OC.
+- [x] Auditoría final aplicada: los seeds solo cambian la etiqueta visible a
+      `Presupuesto Avisos`; `module_code`, códigos técnicos, rutas y permisos se
+      conservan.
+- [x] El listado normaliza `psav_fecha` con `DATE_FORMAT(..., '%Y-%m-%d')` sin
+      modificar el campo legacy.
+- [x] IVA, SPA e IVA SPA permanecen vacíos hasta que el endpoint/DB entregue sus
+      defaults; los errores de defaults son visibles y el payload deja `null` para
+      que el backend resuelva. La excepción configurable del cliente 1339 se conserva.
+- [x] El formulario de detalles replica el orden legacy de alta/edición y el
+      comportamiento de Habilitar página, incluyendo bloqueo, ceros y cálculo tarifa.
+- [x] La tabla de detalles muestra únicamente Título, Tarifa, Tamaño y Total como
+      columnas principales, con acciones/indicador de OC cuando corresponde.
 
 La impresión landscape y el backend no se modificaron en esta unidad.
 

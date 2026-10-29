@@ -850,3 +850,20 @@ con `tabular-nums` y el menú de tres puntos tiene hover/transición.
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `apps/web/src/pages/AvisosBudgets.tsx`
 - `docs/apply-progress.md`
+
+### Correcciones confirmadas por auditoría de Avisos — 2026-10-29
+
+Se aplicaron las correcciones finales en `feature/avisos-presupuestos` sin tocar
+`Erp/`: los seeds conservan `module_code = avisos-budgets`, códigos, rutas y
+permisos, pero muestran `Presupuesto Avisos`; el listado devuelve `psav_fecha` como
+`YYYY-MM-DD`; los defaults financieros permanecen administrados por endpoint/DB y
+los errores se muestran en pantalla. El formulario replica el orden legacy de
+detalles y el cálculo de Habilitar página, y la tabla resume solo Título, Tarifa,
+Tamaño y Total. Los incentivos no son editables y los históricos se conservan.
+
+- `database/sql/012_seed_media_budgets_menu.sql`
+- `database/sql/017_seed_avisos_budget_menu_actions.sql`
+- `apps/api/src/budgets/avisos/avisos-budgets.repository.ts`
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `docs/apply-progress.md`
+- `docs/modules-status.md`
