@@ -761,6 +761,22 @@ cobertura runtime/smoke sigue pendiente y no se declara ejecutada.
 - `docs/apply-progress.md`
 - `docs/modules-status.md`
 
+### BLOCK finales de revisión de Avisos — 2026-10-29
+
+Se corrigieron los cuatro bloqueos solicitados en `feature/avisos-presupuestos`
+sin modificar `Erp/`: el seed 017 ahora actualiza idempotentemente la etiqueta
+visible existente `media.budgets.avisos` a `Presupuesto Avisos` sin alterar sus
+códigos técnicos; el detalle muestra Habilitar página/Tamaño antes de Columnas y
+Centímetros; Medio y Contrato se validan como campos obligatorios de cabecera en
+UI y backend, conservando catálogos desde DB y el sentinel legacy `0`; y la tabla
+resumen muestra encabezados Título, Tarifa, Tamaño y Total manteniendo la línea
+visual de Externa/OC.
+
+- `database/sql/017_seed_avisos_budget_menu_actions.sql`
+- `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `docs/apply-progress.md`
+
 ### Bloqueos de validación runtime local de Avisos — 2026-10-28
 
 La API ahora inicia con `AvisosBudgetsModule` porque importa `AuthModule`, que ya

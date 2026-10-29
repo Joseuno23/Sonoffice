@@ -127,3 +127,23 @@ La impresión landscape y el backend no se modificaron en esta unidad.
    tabla/valores para reactivación; no se recomienda `DROP TABLE` porque elimina la
    configuración administrada. Si se requiere retirar el esquema en un ambiente vacío,
    hacerlo como operación explícita fuera de este seed.
+
+## BLOCK de revisión — 2026-10-29
+
+- [x] Seed 017 actualiza de forma idempotente la etiqueta visible existente de
+      `media.budgets.avisos` a `Presupuesto Avisos`, conservando códigos técnicos,
+      rutas y permisos.
+- [x] El detalle visual replica el orden legacy: Habilitar página/Tamaño antes de
+      Columnas y Centímetros, manteniendo el bloqueo y cálculo existentes.
+- [x] Medio y Contrato se validan como campos obligatorios de cabecera en UI y
+      backend; los catálogos continúan cargándose desde DB y el valor legacy `0`
+      de Contrato se conserva como válido.
+- [x] La tabla resumen muestra encabezados visibles Título, Tarifa, Tamaño y Total,
+      conservando la indicación visual de Externa/OC.
+
+### Verificación de esta unidad
+
+- `npm run typecheck`
+- `npm run build`
+- `git diff --check`
+- No se ejecutaron seeds reales, mutaciones de DB, deploy, push ni PR.

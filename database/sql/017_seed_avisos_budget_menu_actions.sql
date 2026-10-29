@@ -6,7 +6,7 @@ UPDATE app_menus old_menu
 LEFT JOIN app_menus canonical ON canonical.code='media.budgets.avisos'
 SET old_menu.code='media.budgets.avisos', old_menu.label='Presupuesto Avisos'
 WHERE old_menu.code='media.budgets.prensa-aviso' AND canonical.id IS NULL;
-UPDATE app_menus SET route='/medios/presupuestos/avisos/listar' WHERE code='media.budgets.avisos';
+UPDATE app_menus SET label='Presupuesto Avisos', route='/medios/presupuestos/avisos/listar' WHERE code='media.budgets.avisos';
 UPDATE app_menus old_menu
 LEFT JOIN app_menus canonical ON canonical.code='media.budgets.avisos.list'
 SET old_menu.code='media.budgets.avisos.list', old_menu.route='/medios/presupuestos/avisos/listar'

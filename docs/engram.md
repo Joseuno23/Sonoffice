@@ -2,6 +2,19 @@
 
 This file is the portable, versioned Engram context for the `sonoffice` project. It lets agents on another machine recover the same project memory baseline without needing direct access to this machine's local Engram database.
 
+### 2026-10-29 — BLOCK finales de revisión de Avisos
+
+**What**: Se corrigió el seed 017 para actualizar la etiqueta visible existente,
+se alineó el orden visual legacy del detalle, se hizo obligatoria la cabecera
+Medio/Contrato en UI y backend y se agregaron encabezados al resumen.
+**Why**: Cerrar los bloqueos de revisión sin alterar `Erp/`, catálogos DB,
+comportamiento de cálculo ni incentivos.
+**Where**: `database/sql/017_seed_avisos_budget_menu_actions.sql`,
+`apps/api/src/budgets/avisos/avisos-budgets.service.ts`,
+`apps/web/src/pages/AvisosBudgetForm.tsx`, documentación de apply/status.
+**Learned**: Medio y Contrato pertenecen a la cabecera; Contrato conserva el
+sentinel legacy `0` como valor válido de No Aplica.
+
 ### 2026-10-28 — Correcciones de apply para Avisos antes de impresión
 
 **What**: Se corrigió el apply UI/API posterior al review `6f6b335`: `/nuevo`
