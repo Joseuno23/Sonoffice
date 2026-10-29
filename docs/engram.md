@@ -21,6 +21,16 @@ comportamiento legacy ni presentación responsive.
 
 This file is the portable, versioned Engram context for the `sonoffice` project. It lets agents on another machine recover the same project memory baseline without needing direct access to this machine's local Engram database.
 
+### 2026-10-29 — Selector responsive de Soporte de Avisos aislado
+
+**What**: El breakpoint de `720px` usa `.avisos-budget-support-grid` en lugar de
+un selector global basado en `minmax(280px`, evitando afectar Soporte de
+Producción Externa.
+**Why**: Corregir un riesgo de regresión CSS sin cambiar diseño, carga, descarga,
+labels ni permisos.
+**Where**: `apps/web/src/pages/AvisosBudgetSupport.tsx` y
+`apps/web/src/index.css`.
+
 ### 2026-10-29 — Labels de búsqueda en SearchSelect de Avisos
 
 **What**: Los inputs internos de búsqueda de `SearchSelect` ahora usan IDs

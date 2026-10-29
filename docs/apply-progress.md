@@ -78,6 +78,14 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
       state, limpieza de filtros y footer/paginación estándar.
 - [x] `window.prompt`/`window.confirm` reemplazados por `ConfirmDialog`, con
       `ToastMessage` para resultados y permisos/acciones existentes intactos.
+
+## Aislamiento responsive de Soporte de Avisos — 2026-10-29
+
+- [x] `AvisosBudgetSupport` declara la clase `avisos-budget-support-grid` en su
+      grid de carga/listado.
+- [x] El breakpoint `max-width: 720px` aplica únicamente a esa clase; Soporte de
+      Producción Externa conserva su layout sin selector global por estilo inline.
+- [x] Typecheck, build y `git diff --check` ejecutados correctamente.
 - [x] El resumen y el formulario de detalles son cards/secciones DOM hermanas,
       con tabla semántica, botones Guardar/Cancelar y sin workaround CSS `:has`,
       pseudo-elementos ni ocultamiento frágil.

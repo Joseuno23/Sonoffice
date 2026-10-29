@@ -39,5 +39,5 @@ a:hover { color: var(--fg, #0f172a); }
 
 /* Soporte de Avisos: conserva el layout asimétrico y apila las cards en móvil. */
 @media (max-width: 720px) {
-  div[style*="minmax(280px"] { grid-template-columns: minmax(0, 1fr) !important; }
+  .avisos-budget-support-grid { grid-template-columns: minmax(0, 1fr) !important; }
 }

@@ -794,6 +794,17 @@ permisos.
 - `apps/web/src/pages/AvisosBudgetSupport.tsx`
 - `apps/web/src/index.css`
 
+### Aislamiento del selector responsive de Soporte de Avisos — 2026-10-29
+
+El breakpoint de `720px` ahora usa la clase explícita
+`.avisos-budget-support-grid`, declarada únicamente en `AvisosBudgetSupport`.
+Se eliminó el selector por atributo de estilo que también coincidía con el grid
+equivalente de Soporte de Producción Externa. Se conserva el layout asimétrico de
+escritorio y el apilado móvil, sin cambios de carga, descarga, labels ni permisos.
+
+- `apps/web/src/pages/AvisosBudgetSupport.tsx`
+- `apps/web/src/index.css`
+
 ### Corrección de controles sin etiqueta en Avisos — 2026-10-29
 
 Se agregaron IDs estables y labels semánticos a la búsqueda del listado, al

@@ -47,7 +47,8 @@ El formulario de Avisos incorpora breakpoint responsive para apilar el aside de
 Valores y asociaciones explícitas `htmlFor`/`id` en los controles del formulario,
 sin cambios de payload ni backend.
 - Soporte de Avisos conserva el grid asimétrico en escritorio y apila carga/listado
-  en móvil desde `720px`, evitando overflow horizontal.
+  en móvil desde `720px`, evitando overflow horizontal; el selector responsive está
+  aislado con `.avisos-budget-support-grid` y no afecta Soporte de Producción Externa.
 - No marcar un módulo como migrado solo porque exista una pantalla o endpoint.
 - Registrar backend, frontend y verificación por separado.
 - Mantener "Pendiente" cuando no haya evidencia confirmada.
