@@ -761,6 +761,20 @@ cobertura runtime/smoke sigue pendiente y no se declara ejecutada.
 - `docs/apply-progress.md`
 - `docs/modules-status.md`
 
+### Defaults de creación de Avisos — 2026-10-29
+
+El formulario `AvisosBudgetForm` consulta `GET /budgets/avisos/defaults` al abrir
+`Nuevo`, sin depender de cliente o servicio para mostrar IVA, SPA e IVA SPA. El
+endpoint devuelve la configuración general desde `sys_parameter`/
+`sys_parameter_scoped`; solo sustituye SPA por el valor especial cuando la
+condición parametrizada de cliente/servicio se cumple. Edición no consulta
+defaults y conserva los valores persistidos. Los errores de configuración se
+exponen como alerta visible y no se convierten valores vacíos en cero.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
+- `apps/api/src/budgets/avisos/avisos-budget-configuration.service.ts`
+
 ### BLOCK finales de revisión de Avisos — 2026-10-29
 
 Se corrigieron los cuatro bloqueos solicitados en `feature/avisos-presupuestos`

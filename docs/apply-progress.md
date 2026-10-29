@@ -108,6 +108,13 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
 - [x] IVA, SPA e IVA SPA permanecen vacíos hasta que el endpoint/DB entregue sus
       defaults; los errores de defaults son visibles y el payload deja `null` para
       que el backend resuelva. La excepción configurable del cliente 1339 se conserva.
+- [x] En creación, el formulario consulta defaults al abrir `Nuevo`, sin esperar
+      cliente/servicio. IVA e IVA SPA no sobrescriben valores válidos; SPA se
+      actualiza con la respuesta parametrizada para reflejar SPA especial solo
+      cuando corresponde. Edición conserva los valores persistidos.
+- [x] El endpoint de defaults permite entregar IVA/SPA/IVA SPA generales aunque
+      aún no existan cliente/servicio, y expone el error de configuración scoped;
+      la regla de SPA especial sigue siendo exclusivamente parametrizada.
 - [x] El formulario de detalles replica el orden legacy de alta/edición y el
       comportamiento de Habilitar página, incluyendo bloqueo, ceros y cálculo tarifa.
 - [x] La tabla de detalles muestra únicamente Título, Tarifa, Tamaño y Total como
