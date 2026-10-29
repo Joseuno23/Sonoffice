@@ -784,6 +784,16 @@ exponen como alerta visible y no se convierten valores vacíos en cero.
 - `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
 - `apps/api/src/budgets/avisos/avisos-budget-configuration.service.ts`
 
+### Corrección responsive final de Soporte de Avisos — 2026-10-29
+
+El grid asimétrico de `AvisosBudgetSupport` conserva la proporción visual de
+Producción Externa en escritorio y apila las cards desde `720px` para evitar
+overflow horizontal en viewport móvil. No cambian carga/descarga, labels ni
+permisos.
+
+- `apps/web/src/pages/AvisosBudgetSupport.tsx`
+- `apps/web/src/index.css`
+
 ### Corrección de controles sin etiqueta en Avisos — 2026-10-29
 
 Se agregaron IDs estables y labels semánticos a la búsqueda del listado, al

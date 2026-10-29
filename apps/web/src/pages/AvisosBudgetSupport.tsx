@@ -9,6 +9,7 @@ const card: CSSProperties = { background: 'var(--surface,#fff)', border: '1px so
 const primary: CSSProperties = { height: 40, padding: '0 18px', border: 0, background: 'var(--primary,#0f172a)', color: '#fff', borderRadius: 10, fontWeight: 800, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 };
 const ghost: CSSProperties = { height: 38, padding: '0 14px', border: '1px solid var(--border-strong,#d5d9e0)', background: 'var(--surface,#fff)', color: 'var(--fg-2,#334155)', borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 };
 const visuallyHidden: CSSProperties = { position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0 };
+// El breakpoint del grid se declara en index.css para aplicar sobre el style inline existente.
 
 export default function AvisosBudgetSupport() {
   const { id } = useParams(); const navigate = useNavigate(); const inputRef = useRef<HTMLInputElement>(null); const [data, setData] = useState<any>({}); const [file, setFile] = useState<File | null>(null); const [loading, setLoading] = useState(true); const [saving, setSaving] = useState(false); const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);

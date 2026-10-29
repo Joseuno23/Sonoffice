@@ -36,3 +36,8 @@ a:hover { color: var(--fg, #0f172a); }
 @keyframes scshim { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 @keyframes scspin { to { transform: rotate(360deg); } }
 @keyframes scpulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* Soporte de Avisos: conserva el layout asimétrico y apila las cards en móvil. */
+@media (max-width: 720px) {
+  div[style*="minmax(280px"] { grid-template-columns: minmax(0, 1fr) !important; }
+}

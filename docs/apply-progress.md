@@ -180,3 +180,16 @@ La impresión landscape y el backend no se modificaron en esta unidad.
 - `npm run typecheck`
 - `npm run build`
 - `git diff --check`
+
+## Corrección responsive final de Soporte — 2026-10-29
+
+- [x] El grid de carga/listado conserva `minmax(280px,.85fr) minmax(360px,1.15fr)`
+      en escritorio y usa un breakpoint de `720px` para apilar ambas cards con
+      una columna segura `minmax(0,1fr)`, sin overflow horizontal.
+- [x] Se mantienen línea visual, labels, carga/descarga, permisos y payloads.
+
+### Verificación de esta unidad
+
+- `npm run typecheck`
+- `npm run build`
+- `git diff --check`
