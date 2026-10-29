@@ -682,6 +682,15 @@ cabecera se muestra solo lectura. La impresión visual final queda separada, per
 - `apps/web/src/pages/AvisosBudgets.tsx`
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `apps/web/src/pages/AvisosBudgetSupport.tsx`
+
+### Corrección final de accesibilidad en SearchSelect de Avisos — 2026-10-29
+
+Los inputs internos de búsqueda de todos los `SearchSelect` de
+`AvisosBudgetForm` ahora tienen un `id` estable y un `<label htmlFor>`
+visually-hidden. Se conserva la etiqueta visible del control emergente sin
+duplicarla visualmente, y no cambian payloads ni comportamiento.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `apps/web/src/pages/AvisosBudgetPrint.tsx`
 - `apps/web/src/services/api.ts`
 

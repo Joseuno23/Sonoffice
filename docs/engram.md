@@ -12,6 +12,14 @@ comportamiento legacy ni presentación responsive.
 
 This file is the portable, versioned Engram context for the `sonoffice` project. It lets agents on another machine recover the same project memory baseline without needing direct access to this machine's local Engram database.
 
+### 2026-10-29 — Labels de búsqueda en SearchSelect de Avisos
+
+**What**: Los inputs internos de búsqueda de `SearchSelect` ahora usan IDs
+estables y labels `htmlFor` visually-hidden declarados en JSX.
+**Why**: Cerrar el último bloqueo de accesibilidad semántica sin duplicar labels
+visibles ni modificar payloads o comportamiento.
+**Where**: `apps/web/src/pages/AvisosBudgetForm.tsx`.
+
 ### 2026-10-29 — BLOCK finales de revisión de Avisos
 
 **What**: Se corrigió el seed 017 para actualizar la etiqueta visible existente,

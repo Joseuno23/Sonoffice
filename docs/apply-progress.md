@@ -171,6 +171,9 @@ La impresión landscape y el backend no se modificaron en esta unidad.
 - [x] Los labels quedan asociados a controles mediante `htmlFor`/`id`, incluidos
       SearchSelect, selects, inputs, textareas y el checkbox Habilitar página;
       payloads y nombres funcionales permanecen sin cambios.
+- [x] Los inputs internos de búsqueda de `SearchSelect` tienen label
+      `htmlFor`/`id` estable visually-hidden, sin duplicar etiquetas visibles ni
+      alterar payloads o comportamiento.
 
 ### Verificación de esta corrección
 

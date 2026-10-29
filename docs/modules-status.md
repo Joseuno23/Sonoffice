@@ -69,3 +69,7 @@ sin cambios de payload ni backend.
 incluyendo labels independientes para Habilitar página y Tamaño y controles
 dinámicos de órdenes de costo derivados del detalle. Se eliminó la asociación
 post-render mediante `useEffect`.
+
+Los inputs internos de búsqueda de `SearchSelect` también tienen ahora labels
+`htmlFor`/`id` estables mediante un label visually-hidden, sin duplicar las
+etiquetas visibles ni cambiar payloads o comportamiento.
