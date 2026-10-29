@@ -28,7 +28,7 @@ INSERT INTO app_menus (code, parent_id, label, route, icon, sort_order, is_activ
 SELECT seed.code, parent.id, seed.label, NULL, 'file', seed.sort_order, 1
 FROM app_menus AS parent
 JOIN (
-  SELECT 'media.budgets.avisos' AS code, 'Avisos' AS label, 10 AS sort_order UNION ALL
+  SELECT 'media.budgets.avisos' AS code, 'Presupuesto Avisos' AS label, 10 AS sort_order UNION ALL
   SELECT 'media.budgets.clasificado', 'Clasificado', 20 UNION ALL
   SELECT 'media.budgets.revista', 'Revista', 30 UNION ALL
   SELECT 'media.budgets.radio', 'Radio', 40 UNION ALL
