@@ -78,6 +78,9 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
       state, limpieza de filtros y footer/paginación estándar.
 - [x] `window.prompt`/`window.confirm` reemplazados por `ConfirmDialog`, con
       `ToastMessage` para resultados y permisos/acciones existentes intactos.
+- [x] El resumen y el formulario de detalles son cards/secciones DOM hermanas,
+      con tabla semántica, botones Guardar/Cancelar y sin workaround CSS `:has`,
+      pseudo-elementos ni ocultamiento frágil.
 - [x] Formulario visualmente alineado con cards, breadcrumb/header, estados
       readonly, SearchSelect con teclado, detalle de prensa, OC, observaciones y
       totales; se conservan payload, reglas, fechas, contrato, medio, `cargado` y

@@ -791,6 +791,18 @@ visual de Externa/OC.
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `docs/apply-progress.md`
 
+### Corrección BLOCK del layout DOM de detalles de Avisos — 2026-10-29
+
+El resumen y el formulario de detalles ahora son dos secciones/cards hermanas
+reales. El resumen usa una tabla semántica con Título, Tarifa, Tamaño, Total y
+acciones; el formulario tiene título de alta/edición, todos los campos legacy y
+Guardar detalle/Cancelar detalle. Se eliminó el workaround CSS con `:has`,
+pseudo-elementos y ocultamiento frágil. Se conservan payloads, permisos,
+validaciones, readonly OC, Habilitar página, cálculo y acciones, con overflow
+horizontal para la tabla y grilla responsive para el formulario.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+
 ### Bloqueos de validación runtime local de Avisos — 2026-10-28
 
 La API ahora inicia con `AvisosBudgetsModule` porque importa `AuthModule`, que ya
