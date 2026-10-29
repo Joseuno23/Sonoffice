@@ -1,5 +1,14 @@
 # Engram Portable Memory Snapshot
 
+### 2026-10-29 — Controles restantes etiquetados en Avisos
+
+**What**: Se agregaron IDs estables y labels semánticos al buscador del listado,
+motivo de anulación e input file de soporte de Avisos.
+**Why**: Completar la revisión de accesibilidad sin cambiar comportamiento,
+payloads, permisos ni backend.
+**Where**: `apps/web/src/pages/AvisosBudgets.tsx` y
+`apps/web/src/pages/AvisosBudgetSupport.tsx`.
+
 ### 2026-10-29 — Accesibilidad semántica de Avisos
 
 **What**: `AvisosBudgetForm.tsx` eliminó el efecto post-render que mutaba el DOM

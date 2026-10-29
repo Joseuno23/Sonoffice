@@ -73,3 +73,7 @@ post-render mediante `useEffect`.
 Los inputs internos de búsqueda de `SearchSelect` también tienen ahora labels
 `htmlFor`/`id` estables mediante un label visually-hidden, sin duplicar las
 etiquetas visibles ni cambiar payloads o comportamiento.
+
+La búsqueda del listado, el motivo de anulación y el input file de soporte también
+usan IDs estables y labels semánticos; no quedan otros controles sin etiqueta en
+las tres pantallas revisadas.

@@ -784,6 +784,16 @@ exponen como alerta visible y no se convierten valores vacíos en cero.
 - `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
 - `apps/api/src/budgets/avisos/avisos-budget-configuration.service.ts`
 
+### Corrección de controles sin etiqueta en Avisos — 2026-10-29
+
+Se agregaron IDs estables y labels semánticos a la búsqueda del listado, al
+motivo de anulación y al input file de soporte. La revisión de las tres pantallas
+no encontró otros controles de formulario sin etiqueta. No cambian payloads,
+permisos, comportamiento ni backend.
+
+- `apps/web/src/pages/AvisosBudgets.tsx`
+- `apps/web/src/pages/AvisosBudgetSupport.tsx`
+
 ### BLOCK finales de revisión de Avisos — 2026-10-29
 
 Se corrigieron los cuatro bloqueos solicitados en `feature/avisos-presupuestos`
