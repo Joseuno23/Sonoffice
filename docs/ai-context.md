@@ -906,3 +906,13 @@ visible; no cambian API, tipos, rutas, permisos ni seeds.
 
 - `apps/web/src/pages/RolePermissions.tsx`
 - `docs/apply-progress.md`
+
+### Separación visual de resumen y formulario de Avisos — 2026-10-29
+
+`AvisosBudgetForm.tsx` separa visualmente la tabla resumen de `Detalle de prensa`
+del formulario de alta/edición, agrega acciones explícitas `Guardar detalle` y
+`Cancelar detalle`, y conserva campos, payloads, validaciones, permisos y readonly
+de detalles asociados a OC.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `docs/apply-progress.md`

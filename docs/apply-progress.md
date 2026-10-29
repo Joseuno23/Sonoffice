@@ -150,6 +150,9 @@ La impresión landscape y el backend no se modificaron en esta unidad.
       de Contrato se conserva como válido.
 - [x] La tabla resumen muestra encabezados visibles Título, Tarifa, Tamaño y Total,
       conservando la indicación visual de Externa/OC.
+- [x] La tabla resumen y el formulario de detalle de prensa se presentan en
+      secciones visuales separadas, con acciones Guardar/Cancelar detalle y
+      readonly de OC preservado.
 
 ### Verificación de esta unidad
 

@@ -35,6 +35,12 @@ ejecutar evidencia funcional contra API/DB real.
 
 ## Reglas de actualización
 
+### Actualización UI Avisos — 2026-10-29
+
+El formulario separa visualmente el resumen de detalles de prensa del formulario
+de alta/edición, conserva el readonly de detalles asociados a OC y fue verificado
+con `npm run typecheck`, `npm run build` y `git diff --check`.
+
 - Agregar/actualizar una fila por módulo cuando cambie su estado real.
 - No marcar un módulo como migrado solo porque exista una pantalla o endpoint.
 - Registrar backend, frontend y verificación por separado.
