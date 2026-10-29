@@ -63,3 +63,9 @@ sin cambios de payload ni backend.
 | En verificación | Comparación contra legacy |
 | Migrado funcional | Backend + frontend + verificación confirmada |
 | Retirado legacy | El módulo legacy dejó de usarse |
+### Corrección de accesibilidad semántica de Avisos — 2026-10-29
+
+`AvisosBudgetForm` usa IDs estables y asociaciones `htmlFor` declaradas en JSX,
+incluyendo labels independientes para Habilitar página y Tamaño y controles
+dinámicos de órdenes de costo derivados del detalle. Se eliminó la asociación
+post-render mediante `useEffect`.

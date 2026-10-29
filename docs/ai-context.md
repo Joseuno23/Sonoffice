@@ -855,6 +855,16 @@ consulta de anulados pero bloqueando cargas.
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `apps/web/src/pages/AvisosBudgetSupport.tsx`
 
+### Corrección de accesibilidad semántica en Avisos — 2026-10-29
+
+`AvisosBudgetForm.tsx` ya no modifica el DOM después del render para asociar
+labels. Todos los controles del formulario tienen IDs declarados en JSX y sus
+labels usan `htmlFor`; Habilitar página y Tamaño tienen asociaciones separadas,
+y los controles dinámicos de OC usan el identificador del detalle. Se conservaron
+payloads, validaciones, comportamiento legacy, cards y responsive.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+
 ### Correcciones concretas de review UI de Avisos — 2026-10-29
 
 El layout principal del formulario ahora apila la columna de valores debajo del

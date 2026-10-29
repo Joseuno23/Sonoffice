@@ -1,5 +1,15 @@
 # Engram Portable Memory Snapshot
 
+### 2026-10-29 — Accesibilidad semántica de Avisos
+
+**What**: `AvisosBudgetForm.tsx` eliminó el efecto post-render que mutaba el DOM
+para asociar labels y declaró IDs/`htmlFor` estables en JSX, incluidos Habilitar
+página, Tamaño y controles dinámicos de OC.
+**Why**: Corregir el bloqueo de accesibilidad sin cambiar payloads, validaciones,
+comportamiento legacy ni presentación responsive.
+**Where**: `apps/web/src/pages/AvisosBudgetForm.tsx`, `docs/ai-context.md` y
+`docs/modules-status.md`.
+
 This file is the portable, versioned Engram context for the `sonoffice` project. It lets agents on another machine recover the same project memory baseline without needing direct access to this machine's local Engram database.
 
 ### 2026-10-29 — BLOCK finales de revisión de Avisos
