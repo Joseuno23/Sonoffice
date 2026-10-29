@@ -163,3 +163,17 @@ La impresión landscape y el backend no se modificaron en esta unidad.
 - `npm run build`
 - `git diff --check`
 - No se ejecutaron seeds reales, mutaciones de DB, deploy, push ni PR.
+
+## Review final: responsive y accesibilidad — 2026-10-29
+
+- [x] El layout principal apila el aside de Valores debajo de la columna
+      principal antes de que el mínimo de 280px provoque compresión o desborde.
+- [x] Los labels quedan asociados a controles mediante `htmlFor`/`id`, incluidos
+      SearchSelect, selects, inputs, textareas y el checkbox Habilitar página;
+      payloads y nombres funcionales permanecen sin cambios.
+
+### Verificación de esta corrección
+
+- `npm run typecheck`
+- `npm run build`
+- `git diff --check`

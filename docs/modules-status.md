@@ -42,6 +42,10 @@ de alta/edición, conserva el readonly de detalles asociados a OC y fue verifica
 con `npm run typecheck`, `npm run build` y `git diff --check`.
 
 - Agregar/actualizar una fila por módulo cuando cambie su estado real.
+
+El formulario de Avisos incorpora breakpoint responsive para apilar el aside de
+Valores y asociaciones explícitas `htmlFor`/`id` en los controles del formulario,
+sin cambios de payload ni backend.
 - No marcar un módulo como migrado solo porque exista una pantalla o endpoint.
 - Registrar backend, frontend y verificación por separado.
 - Mantener "Pendiente" cuando no haya evidencia confirmada.

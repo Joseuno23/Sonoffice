@@ -855,6 +855,17 @@ consulta de anulados pero bloqueando cargas.
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `apps/web/src/pages/AvisosBudgetSupport.tsx`
 
+### Correcciones concretas de review UI de Avisos — 2026-10-29
+
+El layout principal del formulario ahora apila la columna de valores debajo del
+contenido cuando el viewport es menor a 900px, evitando que el aside mínimo de
+280px comprima o desborde la columna principal. También se asociaron los labels
+del formulario con sus controles mediante `htmlFor`/`id`, incluidos selects,
+inputs, textareas y el checkbox de Habilitar página, sin alterar payloads ni
+nombres funcionales.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+
 No se modificaron API, Erp, rutas, permisos, seeds ni impresión landscape.
 
 ### Correcciones finales del review visual de Avisos — 2026-10-28
