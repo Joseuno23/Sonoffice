@@ -133,6 +133,9 @@ La impresión landscape y el backend no se modificaron en esta unidad.
 - [x] Seed 017 actualiza de forma idempotente la etiqueta visible existente de
       `media.budgets.avisos` a `Presupuesto Avisos`, conservando códigos técnicos,
       rutas y permisos.
+- [x] La pantalla de permisos de acciones muestra `Presupuesto Avisos` para el
+      módulo técnico `avisos-budgets`, sin modificar el código recibido ni los
+      permisos administrables.
 - [x] El detalle visual replica el orden legacy: Habilitar página/Tamaño antes de
       Columnas y Centímetros, manteniendo el bloqueo y cálculo existentes.
 - [x] Medio y Contrato se validan como campos obligatorios de cabecera en UI y

@@ -883,3 +883,12 @@ Tamaño y Total. Los incentivos no son editables y los históricos se conservan.
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `docs/apply-progress.md`
 - `docs/modules-status.md`
+
+### Corrección de etiqueta en permisos de acciones de Avisos — 2026-10-29
+
+La pantalla `RolePermissions` ahora presenta `Presupuesto Avisos` para el módulo
+técnico `avisos-budgets`. Se mantiene separado el código técnico de la etiqueta
+visible; no cambian API, tipos, rutas, permisos ni seeds.
+
+- `apps/web/src/pages/RolePermissions.tsx`
+- `docs/apply-progress.md`
