@@ -1,0 +1,19 @@
+{
+  "header": {"pvcl_id_clie":12,"pvcl_id_prov":34,"imp_desc":10,"imp_iva":19,"imp_spa":10,"imp_ivaspa":19,"imp_observacion":"Nota"},
+  "detail": {
+    "imp_id":42,"dimp_fecha":"2026-01-01","elemento_id":2,"dimp_tamano":"A4","dimp_material":"Papel",
+    "dimp_cantidad":4,"dimp_pagina":8,"dimp_acabados":"Mate","dimp_area_impresion":"A5","dimp_area_visual":"A5",
+    "dimp_observacion":"Prueba","dimp_valor":2500,"dimp_desc":0,"dimp_total":10000,"dimp_tintas":2,
+    "dimp_distribucion":"Local","dimp_gramaje":90,"concp_id":3,"unidad":"cm"
+  },
+  "totals":{"discount":1000,"tax":1710,"spa":900,"spaTax":171,"budget":11781,"order":10710},
+  "special":{"client":1339,"rate":6,"budget":11352.6},
+  "link":{"id_orden":501,"id_ppto":42,"id_detalle_ppto":70,"id_detalle_orden":61,"modulo":9,"cobrado_item":10000},
+  "cost":{"id_estado":27,"tipo_ppto":null,"id_cliente":12,"id_proveedor":34,"tipo":"E","iva":19,"valor":11000,"notas":1},
+  "listing":{
+    "id":42,"fecha":"2026-01-01","cliente":"Cliente","proveedor":"Taller","campana":"Verano","usuario":"Ana Test",
+    "orden":"ABC","estado":"Activo","est_color":"green","id_estado":1,"impresiones":-1,"pvcl_id_clie":12,
+    "producto":"Producto","documento":"123","nit_proveedor":"456","cotizacion":"XYZ","servicio":"Diseño",
+    "valor":10000,"descuento":10,"iva":19,"porcentaje_spa":10,"porcentaje_iva_spa":19,"total":11781,"observacion":"Nota"
+  }
+}
