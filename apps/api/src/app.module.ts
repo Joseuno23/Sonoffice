@@ -21,6 +21,8 @@ import { ExternalProductionBudgetsModule } from './budgets/external-production/e
 import { InternalProductionBudgetsModule } from './budgets/internal-production/internal-production-budgets.module';
 import { ExpenseOrdersModule } from './expense-orders/expense-orders.module';
 import { AvisosBudgetsModule } from './budgets/avisos/avisos-budgets.module';
+import { ClasificadosBudgetsModule } from './budgets/clasificados/clasificados-budgets.module';
+import { RevistaBudgetsModule } from './budgets/revista/revista-budgets.module';
 
 @Module({
   imports: [
@@ -45,6 +47,8 @@ import { AvisosBudgetsModule } from './budgets/avisos/avisos-budgets.module';
     InternalProductionBudgetsModule,
     ExpenseOrdersModule,
     AvisosBudgetsModule,
+    ClasificadosBudgetsModule,
+    RevistaBudgetsModule,
   ],
   controllers: [HealthController],
 })

@@ -24,6 +24,8 @@ ejecutar evidencia funcional contra API/DB real.
 | **Presupuesto Producción Externa** | **En verificación** | `apps/api/src/budgets/external-production/` — CRUD, estados, impresión, soportes, OC, orden externa y permisos backend | `ExternalProductionBudgets`, `ExternalProductionBudgetForm/Print/Support` | Sin tests automatizados | Aplicar/verificar seeds `012`/`013`; smoke con rol no-root y DB real; comparar impresión, Add Orden, anulación/reversa, duplicar/reemplazar y soportes contra legacy |
 | **Presupuesto Producción Interna** | **En verificación** | `apps/api/src/budgets/internal-production/` — CRUD, estados, impresión, soportes, OC y permisos backend; sin `ordenes` | Reutiliza pantallas de Producción Externa con flujo interno | Sin tests automatizados | Aplicar/verificar seeds `012`/`014`; smoke con rol no-root y DB real; validar reversa/reemplazo de OC. Incentivos excluidos por decisión aprobada; revisar consumidores legacy antes de prometer paridad |
 | **Presupuesto Avisos tipo 1** | **En verificación** | API transaccional en `apps/api/src/budgets/avisos/`: CRUD, cálculo, OC, `ordenes.ord_observacion`, soportes, duplicar/reemplazar atómico, anular con motivo obligatorio, impresión/orden y permisos; `GET /:id/orders` valida `print-order`; `Medio` y `Contrato` son obligatorios en la cabecera; `psav_fecha` del listado sale normalizado como `YYYY-MM-DD`; `AuthModule` cableado al módulo; defaults generales y regla SPA especial parametrizadas por `sys_parameter`/`sys_parameter_scoped` | `AvisosBudgets`, `AvisosBudgetForm`, `AvisosBudgetSupport`, `AvisosBudgetPrint`; listado/formulario/soporte alineados con Externa/OC mediante filtros, badges, acciones compartidas, skeleton, paginación, footer estándar con rango/iconos/disabled, estado vacío y limpieza de filtros, cards, SearchSelect con teclado y readonly; creación carga IVA/SPA/IVA SPA al abrir y edición conserva valores persistidos; detalles en orden legacy con Habilitar página antes de Columnas/Centímetros, resumen semántico con Título/Tarifa/Tamaño/Total y sección DOM hermana para alta/edición, OC sin editar/eliminar, layout responsivo, conserva campos históricos y no permite incentivos editables | Sin tests automatizados; startup real y health DB OK; defaults scoped verificados localmente; `npm run typecheck`, `npm run build` y `git diff --check` OK para esta corrección | Ejecutar/verificar seeds 017 + DDL 018 + 019 en cada ambiente; el 019 copia IVA/SPA/IVA SPA existentes y registra 5% para cliente 1339; smoke mutante de negocio pendiente; `view-anule` no habilita carga ni impresión de orden mutante |
+| **Presupuesto Clasificados tipo 2** | **En verificación** | `apps/api/src/budgets/clasificados/` — CRUD, cálculo legacy, estados, impresión/orden, soportes, duplicar/reemplazar con remapeo `sys_oc_ppto`, asociación OC módulo 2 y permisos backend | `ClassifiedBudgets`, `ClassifiedBudgetForm/Print/Support`, rutas `/medios/presupuestos/clasificado/*` y cliente API | API/Web typecheck y `git diff --check` OK; sin runner determinista ni smoke mutante aislado | Aplicar/verificar seed `020`; probar con rol no-root, cálculos, impresión, soportes, duplicar/reemplazar, anulación, reversas OC y paridad contra legacy |
+| **Presupuesto Revista tipo 3** | **En verificación** | `apps/api/src/budgets/revista/` — CRUD, cálculo legacy, estados, impresión/orden, soportes, duplicar/reemplazar, anulación, asociación OC módulo 3 y permisos backend | `RevistaBudgets`, `RevistaBudgetForm/Print/Support`, rutas `/medios/presupuestos/revista/*` y cliente API | API/Web typecheck y `git diff --check` OK; sin runner determinista ni smoke mutante aislado | Aplicar/verificar seed `021`; probar con rol no-root, campos de tinta/tamaño/frecuencia, cálculo, impresión de orden sin SPA/IVA SPA, soportes, duplicar/reemplazar, anulación, reversas OC y paridad contra legacy |
 | Autenticación / Login | Funcional | `apps/api/src/auth/` (login contra base legacy, recuperación con Brevo, guards) | `apps/web/src/pages/Login.tsx` | Validado manualmente | Confirmar estrategia final de autorización |
 | Órdenes (Orders) | Andamiaje (datos mock) | `apps/api/src/orders/` con `data.ts` (generadores) | `OrdersList`, `OrderDetail`, `OrderForm` | No | No migrado: usa datos generados, falta inventario legacy |
 | Sistema (Usuarios/Roles/Menús) | Pantallas/endpoints base | `system-users`, `roles`, `menus` | `SystemUsers`, `SystemRoles`, `SystemMenus` | No | Confirmar equivalencia funcional por submódulo |
@@ -80,3 +82,29 @@ etiquetas visibles ni cambiar payloads o comportamiento.
 La búsqueda del listado, el motivo de anulación y el input file de soporte también
 usan IDs estables y labels semánticos; no quedan otros controles sin etiqueta en
 las tres pantallas revisadas.
+
+### Modal de detalles de Avisos — 2026-11-19
+
+La captura de detalles ahora usa un modal para alta y edición, manteniendo todos
+los campos y cálculos legacy. El encabezado incluye accesos explícitos a
+`Agregar detalle` y `Agregar desde orden de costo`.
+
+### Auditoría de paridad legacy de Avisos — 2026-11-18
+
+La comparación confirmó alta, edición, detalles, fechas y cálculos, duplicar,
+reemplazar, anular, impresión, soportes, órdenes de costo, observaciones,
+permisos y payloads principales. La edición posterior a la primera impresión
+queda bloqueada en listado, formulario y backend, como en legacy. Los anulados
+vuelven a exponer Imprimir e Imprimir Orden bajo `view-anule`, conservando sus
+contadores. La validación mutante con datos de negocio y roles no-root queda
+ pendiente de credenciales o fixtures autorizados.
+
+### Corrección UI y permisos de Clasificados — 2026-11-19
+
+El seed `020_seed_clasificado_budget_actions.sql` fue aplicado en `bd_medios`.
+Las acciones del módulo ya aparecen en `app_actions` y el backend usa los códigos
+de menú singulares que registra el seed. El formulario fue alineado visual y
+funcionalmente con Avisos: catálogos buscables, cabecera completa, resumen,
+detalle legacy, selector multidía, publicaciones derivadas y valores readonly.
+Los permisos de ejecución siguen siendo administrables por rol y no se asignan
+automáticamente. Falta smoke con roles no-root y datos mutantes reales.

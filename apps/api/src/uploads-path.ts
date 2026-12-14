@@ -12,6 +12,7 @@ function resolveUploadsDir() {
 export const UPLOADS_DIR = resolveUploadsDir();
 export const AVATARS_DIR = resolve(UPLOADS_DIR, 'avatars');
 export const AVISOS_SUPPORT_DIR = resolve(UPLOADS_DIR, 'presupuestos', '1');
+export const CLASIFICADOS_SUPPORT_DIR = resolve(UPLOADS_DIR, 'presupuestos', '2');
 
 function resolveLegacySupportDir() {
   if (process.env.EXTERNAL_PRODUCTION_SUPPORT_DIR) return resolve(process.env.EXTERNAL_PRODUCTION_SUPPORT_DIR);

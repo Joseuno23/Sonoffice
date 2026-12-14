@@ -199,6 +199,7 @@ export class ExternalProductionBudgetsService {
       const result = await this.repository.update(id, userId, normalized);
       if (result === 'not-found') return this.fail('Presupuesto no encontrado');
       if (result === 'not-active') return this.fail('El presupuesto debe estar activo para ser modificado');
+      if (result === 'provider-cost-order-linked') return this.fail('No es posible cambiar el proveedor porque el presupuesto tiene un detalle asociado a una orden de costo.');
       return { success: true, data: { id }, message: 'Presupuesto actualizado correctamente' };
     } catch (error) { return this.error(error); }
   }

@@ -1,5 +1,104 @@
 # Apply progress — avisos-presupuestos
 
+## Regla de proveedor asociado a orden de costo — 2026-12-14
+
+- [x] Avisos (módulo 1), Clasificados (módulo 2), Revista (módulo 3) y
+      Producción Externa validan dentro de la transacción que no exista ninguna
+      asociación en `sys_oc_ppto` antes de cambiar el proveedor del presupuesto.
+- [x] La respuesta de rechazo es exactamente: `No es posible cambiar el proveedor
+      porque el presupuesto tiene un detalle asociado a una orden de costo.`
+- [x] Sin asociación se mantienen las validaciones y actualizaciones actuales de
+      presupuesto y orden; Producción Interna queda fuera por no tener proveedor
+      editable.
+
+## Línea gráfica de impresión Revista — 2026-12-14
+
+- [x] La vista de presupuesto y orden Revista adopta el shell visual de los
+      imprimibles migrados, manteniendo encabezado, metadatos, observaciones,
+      totales, nota y firmas.
+- [x] Los items conservan el orden legacy y muestran `DETALLE` en una fila
+      independiente; el API agrega los nombres de medio y tinta desde catálogo.
+- [x] La orden mantiene el total sin SPA ni IVA SPA, como en legacy.
+- [x] Optimizado el espacio vertical de impresión: items compactos, bordes
+      finos y el bloque inferior puede permanecer en la misma hoja cuando el
+      contenido cabe, sin modificar la cabecera.
+- [x] La página Revista usa A4 vertical, como legacy, y las firmas ya no se
+      fuerzan a una segunda hoja cuando el contenido restante permite incluirlas.
+- [x] Avisos y Clasificados también usan A4 vertical y reciben compactación de
+      items y totales para evitar desperdicio de espacio en impresiones cortas.
+
+## Presupuesto Revista tipo 3 — 2026-11-18
+
+### Corrección 2026-12-10
+
+- [x] El listado `RevistaBudgets` normaliza fechas SQL/ISO y muestra `Sin registro`
+      ante valores inválidos, replicando el comportamiento ya corregido en
+      `ClassifiedBudgets`.
+- [x] El formulario Revista requiere cabecera antes de habilitar detalles, usa
+      modal para agregar/editar y expone asociación desde órdenes de costo con
+      validación y feedback visual.
+- [x] La creación de Revista carga IVA, SPA e IVA SPA desde su endpoint de
+      defaults al abrir el formulario, usando configuración financiera de DB.
+- [x] Servicios Revista corregidos a categoría legacy 3 y Contrato De Consumo
+      ahora muestra `0 = No Aplica` además de contratos activos del cliente.
+- [x] Retirados del formulario y payload Revista `fechaFacturacionProveedor`,
+      `fechaFacturacion` y `cargado`, porque no forman parte de la cabecera
+      editable en los formularios legacy de Revista.
+- [x] Corregido el `INSERT` de creación de Revista: faltaba un placeholder para
+      los 16 valores variables de la cabecera y MySQL producía error de conteo.
+- [x] Agregado feedback visible después de crear la cabecera Revista, igual que
+      Avisos y Clasificados; las actualizaciones también muestran confirmación.
+- [x] El detalle Revista quedó alineado con legacy: selectores para Unidad,
+      Tinta y Tipo, campos en orden equivalente, Fecha Inserción multidía y
+      cierre explícito después de terminar la selección.
+- [x] Corregido el cálculo del detalle Revista: `Valor` y `Total` ahora son
+      tarifa multiplicada por número de avisos, igual que legacy.
+- [x] Corregido el resumen financiero Revista: ahora calcula y muestra IVA,
+      SPA, IVA SPA, descuento, base y total con la fórmula legacy.
+- [x] Consulta de detalles desde OC Revista alineada con Clasificados: valida
+      IDs numéricos, existencia/estado de presupuesto y OC, compatibilidad de
+      cliente/proveedor, tipo, módulo e IVA, con mensajes diferenciados.
+- [x] El rechazo por OC asignada a otro tipo de presupuesto ahora informa el
+      tipo registrado, en vez de mostrar un `not-found` genérico.
+- [x] Corregido un falso `not-found` en la consulta de OC Revista: los métodos
+      que usan `DbService.execute()` deben consumir directamente el arreglo de
+      filas; la desestructuración `[rows]` solo aplica a `PoolConnection.execute()`.
+- [x] El alta de detalles Revista desde OC ahora persiste `tinta_id` y
+      `unidad` con la combinación legacy Policromía/unidad 2; antes fallaba
+      con `ER_NO_DEFAULT_FOR_FIELD` porque `tinta_id` es obligatorio.
+- [x] Los detalles Revista vinculados a OC ahora muestran eliminar aunque no
+      permitan editar; al confirmar, el backend elimina el detalle, libera la
+      asociación `sys_oc_ppto`, recalcula el saldo de la OC y reabre una OC
+      finalizada cuando vuelve a tener saldo; los errores devuelven feedback
+      fallido en lugar de éxito falso.
+- [x] Normalizados los campos opcionales del detalle Revista antes de guardar
+      para evitar parámetros `undefined` incompatibles con mysql2.
+- [x] Corregido el `INSERT` de duplicación de Revista: la cabecera usa 19
+      parámetros dinámicos alineados con sus placeholders y conserva los
+      valores fijos de impresión y carga.
+
+- [x] Auditoría read-only de legacy, downstream y schema: `presup_revis`,
+      `det_revis`, `ordenes.tpo_doc='revista'`, `sys_oc_ppto.modulo=3`, sin
+      triggers en las tablas auditadas.
+- [x] API NestJS en `apps/api/src/budgets/revista/` con CRUD, cálculo, estados,
+      impresión/orden, soporte, OC, duplicar/reemplazar/anular y permisos.
+- [x] UI React, rutas y cliente API en `RevistaBudget*`.
+- [x] Seed idempotente `database/sql/021_seed_revista_budget_actions.sql`, copia
+      operativa en `docs/sql/021_seed_revista_budget_actions.sql` y runner.
+- [x] Seed 021 aplicado en `bd_medios` local y reejecutado con `COMMIT` para
+      confirmar idempotencia: 10 acciones Revista, menús sin duplicados.
+- [x] `npm run typecheck -w @sonoffice/api`, `npm run typecheck -w @sonoffice/web`
+      y `git diff --check` reportados exitosos por los workers.
+- [ ] Aplicar/verificar seed en cada ambiente y ejecutar smoke mutante con rol
+      no-root y datos de prueba autorizados.
+- [ ] Ejecutar revisión nativa de high risk cuando la selección explícita de
+      archivos no rastreados esté resuelta; no se afirma aprobación.
+- [x] Revisión independiente: cerró remapeo OC de reemplazo, total de orden con
+      IVA sin SPA/IVA SPA y defaults financieros propios de Revista.
+- [ ] Revisión nativa: pendiente; `gentle-ai review status` solicitó selección
+      explícita de untracked y el runtime rechazó el JSON negociado, sin crear
+      autoridad ni recibo.
+
 ## Estado
 
 Correcciones de validación runtime local aplicadas en `feature/avisos-presupuestos`.
@@ -11,8 +110,8 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
       `Guardar cabecera`; las rutas existentes requieren `edit`.
 - [x] `Observación Orden` se carga desde `ordenes.ord_observacion`, se persiste al
       crear/editar y se actualiza en el registro legacy relacionado.
-- [x] Tipo y unidad ya no tienen opciones hardcodeadas: se consultan como JSON
-      desde `sys_parameter` mediante endpoints de catálogos.
+- [x] Tipo y unidad replican los valores hardcodeados por `V_Form_New.php` del
+      legacy mediante endpoints de catálogos; no dependen de `sys_parameter`.
 - [x] Días de publicación usan selección múltiple de fechas, con eliminación de
       fechas y sincronización de `detavi_numavisos`; al vaciar la selección se
       conserva `0` y el backend no lo reemplaza por `1`, siguiendo el caso vacío
@@ -21,8 +120,9 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
       y muestra `Guardar cabecera` sin exigir la acción `edit`.
 - [x] `GET /:id/orders` valida la acción administrable `print-order` y además
       exige `view-anule` para presupuestos anulados.
-- [x] `cargado` continúa en contrato, lectura y persistencia de cabecera; se
-      mantiene visible en el backend aunque el formulario no lo omita del payload.
+- [x] `cargado` y las fechas internas continúan disponibles en lectura/creación
+      legacy, pero no se exponen ni se envían desde este formulario y UPDATE no
+      las modifica.
 - [x] Impresión visual de Avisos tipo 1 implementada siguiendo la línea de los
       imprimibles migrados: cabecera, datos de empresa/partes, detalle completo de
       prensa, observaciones, desglose financiero, nota y firmas.
@@ -70,6 +170,100 @@ No se modifica `Erp/` ni se ejecutan pruebas mutantes de datos de negocio.
 - Smoke funcional de alta/edición contra datos de negocio (pendiente; no se ejecutó).
 - Configurar en cada ambiente los parámetros JSON de catálogos si todavía no
   existen.
+
+## Auditoría de paridad legacy — 2026-11-18
+
+- [x] La edición de cabecera ahora se bloquea también en backend cuando el
+      presupuesto activo ya fue impreso (`num_impresiones >= 0`); el frontend
+      recibe `editable=false` y el listado no muestra Editar en ese caso.
+- [x] Los presupuestos anulados vuelven a mostrar `Imprimir` e `Imprimir Orden`,
+      igual que el menú legacy; ambos endpoints conservan `view-anule` y los
+      contadores de impresión/orden.
+- [x] Se compararon contra legacy alta, edición, detalles, fechas/cálculos,
+      duplicar, reemplazar, anular, impresión, soportes, órdenes de costo,
+      observaciones, permisos y payloads principales.
+
+### Verificación de esta auditoría
+
+- `npm run typecheck` — OK.
+- `npm run build` — OK; Vite conserva warning no bloqueante de chunk >500 kB.
+- `git diff --check` — OK.
+
+## Corrección de contratos y campos legacy — 2026-11-19
+
+- [x] Servicios de Avisos filtrados por `id_categoria=1`, como
+      `M_Manager::CargarTipoServicio(1)` del legacy.
+- [x] Contrato de Consumo carga contratos del cliente con número, valor y
+      vigencia; incluye `No Aplica` con valor `0`.
+- [x] Se retiraron del formulario y payload `Fecha facturación proveedor`,
+      `Fecha facturación` y `Cargado`, que no son campos expuestos por legacy.
+- [x] La actualización backend deja intactas esas columnas internas al editar.
+
+### Verificación de esta corrección
+
+- `npm run typecheck` — OK.
+- `npm run build` — OK; warning no bloqueante de Vite por chunk de 786.94 kB.
+- `git diff --check` — OK.
+
+## Flujo de alta de cabecera — 2026-11-19
+
+- [x] En `/nuevo`, `Guardar cabecera` permanece deshabilitado hasta completar
+      Cliente, Proveedor, Campaña, Producto, Servicio, Medio y Contrato.
+- [x] `Agregar detalle` y `Agregar desde orden de costo` permanecen
+      deshabilitados hasta que la cabecera haya sido guardada y exista su id.
+- [x] El guardado de cabecera y el guardado de detalles continúan siendo
+      operaciones separadas, igual que en el legacy.
+
+## Corrección de creación de Avisos — 2026-11-30
+
+- [x] Se corrigió el `INSERT INTO presup_avisos`: faltaba el placeholder de
+      `psav_ivaspa`, provocando `ER_WRONG_VALUE_COUNT_ON_ROW` al crear.
+- [x] Verificado: 27 columnas, 27 valores, 20 placeholders y 20 parámetros.
+
+## Feedback de acciones de Avisos — 2026-11-30
+
+- [x] La creación transporta el mensaje de éxito al formulario de edición,
+      igual que Órdenes de costo.
+- [x] La actualización de cabecera muestra feedback de éxito o error en la
+      misma pantalla.
+- [x] Detalles, eliminación de detalles y asociación desde orden de costo
+      muestran feedback de éxito o error.
+
+## Ajustes de impresión y días de publicación — 2026-11-30
+
+- [x] Días de publicación usan un picker compacto oculto inicialmente; al abrirlo
+      permite seleccionar varias fechas y se cierra con botón o clic externo.
+- [x] Se retiró del imprimible `Incentivo histórico`, porque no está expuesto
+      en las vistas legacy de Avisos.
+- [x] La línea divisoria entre detalles del imprimible usa mayor contraste y
+      grosor para distinguir cada item.
+
+## Corrección de duplicación de Avisos — 2026-11-30
+
+- [x] Se corrigieron las dos sentencias de duplicación de `presup_avisos` para
+      incluir los valores de `psav_valor`, `psav_total` e
+      `incentivo_x_servicio` antes de los defaults internos.
+- [x] Ambas rutas quedan con 27 columnas y 27 valores; `num_impresiones=-1` y
+      `cargado=0` se conservan.
+- Smoke mutante con datos de negocio y roles no-root — pendiente de credenciales
+  o fixtures autorizados.
+
+## Modal de detalles y acceso a órdenes de costo — 2026-11-19
+
+- [x] El formulario completo de agregar/editar detalle se muestra en un modal
+      con scroll interno, cierre explícito y los mismos campos, cálculos,
+      validaciones y payloads existentes.
+- [x] El encabezado de Avisos expone `Agregar detalle` junto a `Guardar
+      cabecera` y cada acción `Editar detalle` abre el mismo modal precargado.
+- [x] El encabezado expone `Agregar desde orden de costo` y lleva al panel
+      existente de consulta/asociación de OC, conservando sus endpoints,
+      disponibilidad y validación backend.
+
+### Verificación de esta unidad
+
+- `npm run typecheck` — OK.
+- `npm run build` — OK; warning no bloqueante de Vite por chunk de 786.66 kB.
+- `git diff --check` — OK.
 
 ## Corrección visual
 

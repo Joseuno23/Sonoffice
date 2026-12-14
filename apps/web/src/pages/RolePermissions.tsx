@@ -19,6 +19,8 @@ const MODULE_LABELS: Record<string, string> = {
   'external-production-budgets': 'Presupuesto Producción Externa',
   'internal-production-budgets': 'Presupuesto Producción Interna',
   'avisos-budgets': 'Presupuesto Avisos',
+  'clasificados-budgets': 'Presupuesto Clasificados',
+  'revista-budgets': 'Presupuesto Revista',
 };
 const moduleLabel = (code: string) => MODULE_LABELS[code] || code;
 

@@ -191,6 +191,39 @@ export class CostOrdersRepository {
     return null;
   }
 
+  private async refreshBudgetDetailAssociation(connection: PoolConnection, link: BudgetLinkLockRow): Promise<void> {
+    const structure = BUDGET_STRUCTURES[Number(link.modulo)];
+    if (!structure) return;
+
+    await connection.execute<ResultSetHeader>(
+      `UPDATE ${structure.detailTable} d
+       SET valor_asignado_oc = (
+             SELECT COALESCE(SUM(p.cobrado_item), 0)
+             FROM sys_oc_ppto p
+             WHERE p.id_ppto = ?
+               AND p.id_detalle_ppto = ?
+               AND p.modulo = ?
+           ),
+           ordcos_id = (
+             SELECT MIN(p.id_orden)
+             FROM sys_oc_ppto p
+             WHERE p.id_ppto = ?
+               AND p.id_detalle_ppto = ?
+               AND p.modulo = ?
+           )
+       WHERE d.${structure.detailId} = ?`,
+      [
+        link.idPpto,
+        link.idDetallePpto,
+        link.modulo,
+        link.idPpto,
+        link.idDetallePpto,
+        link.modulo,
+        link.idDetallePpto,
+      ],
+    );
+  }
+
   private quoteIdentifier(identifier: string): string {
     return `\`${identifier.replace(/`/g, '``')}\``;
   }
@@ -1121,19 +1154,17 @@ export class CostOrdersRepository {
           [link.idDetallePpto],
         );
         if (budgetDetailRows.length !== 1) return 'budget-unavailable';
-
-        await connection.execute<ResultSetHeader>(
-          `UPDATE ${s.detailTable}
-           SET valor_asignado_oc = GREATEST(COALESCE(valor_asignado_oc, 0) - ?, 0)
-           WHERE ${s.detailId} = ?`,
-          [this.round2(Number(link.cobradoItem ?? 0)), link.idDetallePpto],
-        );
       }
 
       await connection.execute<ResultSetHeader>(
         `DELETE FROM sys_oc_ppto WHERE id_orden = ? AND id_detalle_orden = ?`,
         [orderId, detailId],
       );
+
+      for (const link of budgetLinks) {
+        await this.refreshBudgetDetailAssociation(connection, link);
+      }
+
       await connection.execute<ResultSetHeader>(
         `DELETE FROM sys_detalle_costo WHERE id_orden = ? AND id_detalle = ?`,
         [orderId, detailId],

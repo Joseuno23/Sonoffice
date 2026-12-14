@@ -37,13 +37,20 @@ import AvisosBudgets from '../pages/AvisosBudgets';
 import AvisosBudgetForm from '../pages/AvisosBudgetForm';
 import AvisosBudgetSupport from '../pages/AvisosBudgetSupport';
 import AvisosBudgetPrint from '../pages/AvisosBudgetPrint';
+import ClassifiedBudgets from '../pages/ClassifiedBudgets';
+import ClassifiedBudgetForm from '../pages/ClassifiedBudgetForm';
+import ClassifiedBudgetSupport from '../pages/ClassifiedBudgetSupport';
+import ClassifiedBudgetPrint from '../pages/ClassifiedBudgetPrint';
+import RevistaBudgets from '../pages/RevistaBudgets';
+import RevistaBudgetForm from '../pages/RevistaBudgetForm';
+import RevistaBudgetSupport from '../pages/RevistaBudgetSupport';
+import RevistaBudgetPrint from '../pages/RevistaBudgetPrint';
 import ExpenseOrdersList from '../pages/ExpenseOrdersList';
 import ExpenseOrderForm from '../pages/ExpenseOrderForm';
 import ExpenseOrderPrint from '../pages/ExpenseOrderPrint';
 import ExpenseOrderApproveBulk from '../pages/ExpenseOrderApproveBulk';
 
 const budgetTypes = [
-  { slug: 'clasificado', label: 'Clasificado' },
   { slug: 'revista', label: 'Revista' },
   { slug: 'radio', label: 'Radio' },
   { slug: 'television', label: 'Televisión' },
@@ -96,6 +103,8 @@ export default function AppRoutes() {
         }
       />
       <Route path="/medios/presupuestos/avisos/:id/imprimir" element={<RequireAuth><AvisosBudgetPrint /></RequireAuth>} />
+      <Route path="/medios/presupuestos/clasificado/:id/imprimir" element={<RequireAuth><ClassifiedBudgetPrint /></RequireAuth>} />
+      <Route path="/medios/presupuestos/revista/:id/imprimir" element={<RequireAuth><RevistaBudgetPrint /></RequireAuth>} />
       <Route
         element={
           <RequireAuth>
@@ -147,6 +156,14 @@ export default function AppRoutes() {
         <Route path="/medios/presupuestos/avisos/nuevo" element={<AvisosBudgetForm />} />
         <Route path="/medios/presupuestos/avisos/:id/editar" element={<AvisosBudgetForm />} />
         <Route path="/medios/presupuestos/avisos/:id/soporte-pauta" element={<AvisosBudgetSupport />} />
+        <Route path="/medios/presupuestos/clasificado/listar" element={<ClassifiedBudgets />} />
+        <Route path="/medios/presupuestos/clasificado/nuevo" element={<ClassifiedBudgetForm />} />
+        <Route path="/medios/presupuestos/clasificado/:id/editar" element={<ClassifiedBudgetForm />} />
+        <Route path="/medios/presupuestos/clasificado/:id/soporte-pauta" element={<ClassifiedBudgetSupport />} />
+        <Route path="/medios/presupuestos/revista/listar" element={<RevistaBudgets />} />
+        <Route path="/medios/presupuestos/revista/nuevo" element={<RevistaBudgetForm />} />
+        <Route path="/medios/presupuestos/revista/:id/editar" element={<RevistaBudgetForm />} />
+        <Route path="/medios/presupuestos/revista/:id/soporte-pauta" element={<RevistaBudgetSupport />} />
         {budgetTypes.map((budgetType) => (
           <Route key={`${budgetType.slug}-listar`} path={`/medios/presupuestos/${budgetType.slug}/listar`} element={<BudgetPlaceholder typeLabel={budgetType.label} />} />
         ))}

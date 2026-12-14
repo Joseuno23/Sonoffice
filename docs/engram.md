@@ -1,5 +1,71 @@
 # Engram Portable Memory Snapshot
 
+### 2026-12-14 — Cambio de proveedor bloqueado por asociación de OC
+
+**What**: Los updates de Avisos, Clasificados, Revista y Producción Externa
+rechazan cambiar el proveedor si el presupuesto tiene cualquier detalle asociado
+en `sys_oc_ppto`, usando la constante de módulo existente.
+**Why**: Evitar inconsistencias entre el proveedor de la cabecera, la orden y los
+detalles de una orden de costo ya asociada, sin alterar el flujo sin asociaciones.
+**Where**: Repositorios y servicios de actualización de los cuatro módulos.
+**Learned**: La consulta de asociación debe ejecutarse dentro de la transacción,
+después de bloquear la cabecera y antes de actualizar presupuesto u orden; el
+mensaje de rechazo es exacto y las pantallas ya muestran errores de API.
+
+### 2026-12-14 — Diferencia entre DbService.execute y PoolConnection.execute
+
+**What**: Se documentó que `DbService.execute()` devuelve directamente el arreglo
+de filas, mientras que `PoolConnection.execute()` devuelve la tupla de MySQL.
+**Why**: Una desestructuración incorrecta provocó un falso `not-found` al consultar
+detalles de OC en Revista y ya había riesgo de repetirlo en otros presupuestos.
+**Where**: Regla aplicable a repositorios NestJS con `apps/api/src/db/db.service.ts`;
+corrección observada en `apps/api/src/budgets/revista/revista-budgets.repository.ts`.
+
+### 2026-12-14 — Detalle Revista creado desde OC requiere tinta y unidad
+
+**What**: El flujo de asociación de OC a Revista ahora inserta `tinta_id=3`
+(Policromía) y `unidad=2`, igual que los detalles legacy existentes.
+**Why**: `det_revis.tinta_id` es obligatorio y el INSERT reducido producía
+`ER_NO_DEFAULT_FOR_FIELD`.
+**Where**: `apps/api/src/budgets/revista/revista-budgets.repository.ts` y
+`docs/ai-context.md`.
+
+### 2026-12-14 — Eliminación de detalle Revista asociado a OC
+
+**What**: La interfaz permite eliminar detalles Revista asociados a una OC,
+manteniendo solo la edición bloqueada.
+**Why**: El usuario debe poder retirar el item del presupuesto y liberar su
+asociación y valor cobrado en la orden de costo.
+**Where**: `apps/web/src/pages/RevistaBudgetForm.tsx`; el backend ya ejecuta la
+compensación en `apps/api/src/budgets/revista/revista-budgets.repository.ts`.
+La validación del backend conserva los errores como fallidos y replica la
+reapertura legacy de una OC finalizada (`8` a `27`) cuando vuelve a tener saldo.
+
+### 2026-12-14 — Corrección de duplicación de Revista
+
+**What**: Se corrigió la cantidad de placeholders del `INSERT` de cabecera al
+duplicar un presupuesto Revista.
+**Why**: MySQL devolvía `ER_WRONG_ARGUMENTS` antes de copiar los detalles.
+**Where**: `apps/api/src/budgets/revista/revista-budgets.repository.ts`.
+**Learned**: La duplicación requiere 19 parámetros dinámicos y la creación
+normal requiere 17; los valores fijos de duplicación son `-1, 0`.
+
+### 2026-12-14 — Línea gráfica de impresión Revista
+
+**What**: Se alinearon las vistas imprimibles de presupuesto y orden Revista
+con el shell visual de Avisos y Clasificados.
+**Why**: La vista Revista tenía una presentación distinta y no respetaba el
+orden ni la fila de detalle definidos por legacy.
+**Where**: `apps/web/src/pages/RevistaBudgetPrint.tsx` y
+`apps/api/src/budgets/revista/revista-budgets.repository.ts`.
+**Learned**: Legacy usa diez columnas específicas y muestra `DETALLE` en una
+fila independiente; las órdenes no incluyen SPA ni IVA SPA en el total.
+La vista también compacta las filas en impresión y evita forzar el bloque
+inferior completo a una segunda página cuando hay pocos items.
+La orientación de página quedó en A4 vertical, igual que legacy, y las firmas
+no se fuerzan a una página separada cuando caben en la primera.
+La misma orientación y compactación se aplicó a Avisos y Clasificados.
+
 ### 2026-10-29 — Controles restantes etiquetados en Avisos
 
 **What**: Se agregaron IDs estables y labels semánticos al buscador del listado,
@@ -20,6 +86,30 @@ comportamiento legacy ni presentación responsive.
 `docs/modules-status.md`.
 
 This file is the portable, versioned Engram context for the `sonoffice` project. It lets agents on another machine recover the same project memory baseline without needing direct access to this machine's local Engram database.
+
+### 2026-11-18 — Implementación Revista tipo 3
+
+**What**: Se implementaron API, UI, rutas, impresión, soporte, acciones y seed
+idempotente para Presupuesto Revista tipo 3. Se corrigieron durante la revisión
+independiente el remapeo de relaciones OC al reemplazar, el IVA de impresión de
+orden y los defaults tributarios para que Revista no dependa del scope Avisos.
+**Why**: Migrar el submódulo preservando comportamiento legacy, línea visual y
+permisos administrables por rol.
+**Where**: `apps/api/src/budgets/revista/`, `apps/web/src/pages/RevistaBudget*.tsx`,
+`database/sql/021_seed_revista_budget_actions.sql`, documentación y runner.
+**Learned**: Revista usa `tpo_doc='revista'`, `modulo=3`; la orden conserva IVA
+pero excluye SPA/IVA SPA. El smoke mutante y la review nativa siguen pendientes.
+
+### 2026-12-10 — Seed de acciones Revista aplicado
+
+**What**: Se corrigió el alias de columnas del seed 021 y se aplicó el SQL exacto
+en `bd_medios`, confirmando `COMMIT`, 10 acciones y ejecución idempotente.
+**Why**: Root no veía acciones y Roles/Permisos no podía administrar Revista
+porque `app_actions` estaba vacío.
+**Where**: `database/sql/021_seed_revista_budget_actions.sql`,
+`docs/sql/021_seed_revista_budget_actions.sql`.
+**Learned**: Root usa acceso implícito; el rol 33 conserva visibilidad de menú,
+pero las acciones ejecutables deben asignarse manualmente desde Roles/Permisos.
 
 ### 2026-10-29 — Selector responsive de Soporte de Avisos aislado
 

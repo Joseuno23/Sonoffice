@@ -63,6 +63,45 @@ Si un agente empieza a trabajar en Windows, debe leer este archivo ANTES de toca
 
 ## Estado actual del repo
 
+### 2026-12-14 — Cambio de proveedor con detalle asociado a OC
+
+Los módulos migrados Avisos (módulo 1), Clasificados (módulo 2), Revista
+(módulo 3) y Producción Externa (su constante de módulo configurable) rechazan
+transaccionalmente el cambio de proveedor cuando existe cualquier asociación del
+presupuesto en `sys_oc_ppto`. La respuesta exacta es: `No es posible cambiar el
+proveedor porque el presupuesto tiene un detalle asociado a una orden de costo.`
+La validación se ejecuta dentro de la misma transacción antes de actualizar la
+cabecera y la orden; sin asociación se conservan las actualizaciones existentes.
+Producción Interna no participa porque no tiene proveedor editable.
+
+### 2026-12-14 — Línea gráfica de impresión Revista
+
+La vista imprimible migrada de Revista usa el mismo shell visual que Avisos y
+Clasificados: encabezado con empresa, metadatos compactos, tabla, observaciones,
+totales, nota y firmas. La tabla conserva el orden legacy: `MEDIO`, `TAMAÑO`,
+`TITULO`, `FECHA PUBLICACIÓN`, `PÁGINA`, `TINTAS`, `No. AVISOS`, `TARIFA`,
+`UNITARIO` y `TOTAL`. El texto `DETALLE` aparece en una fila independiente.
+La impresión de una orden excluye SPA e IVA SPA del total, igual que la vista
+legacy. El API expone `medioName` y `tintaName` mediante joins de catálogo.
+Para evitar páginas adicionales con pocos items, la impresión compacta las
+filas y permite que observaciones y totales fluyan después de la tabla; la
+restricción de no dividir queda reservada a filas de items y firmas.
+La página está configurada en A4 vertical como legacy, y las firmas pueden
+fluir dentro de la primera hoja cuando existe espacio suficiente.
+Avisos y Clasificados conservan ahora la misma orientación vertical y reglas de
+compactación de impresión para no desperdiciar espacio con pocos items.
+
+### 2026-11-30 — Corrección financiera y catálogos de Clasificados
+
+Clasificados expone `GET /budgets/clasificados/defaults` y resuelve IVA, SPA e
+IVA SPA mediante `FinancialTaxParametersService` con el alcance configurable
+`avisos`, que consulta `sys_parameter_scoped` y `sys_parameter` siguiendo el
+patrón existente de Avisos. La pantalla de creación carga esos valores al
+abrirse y la edición conserva los valores persistidos. El catálogo de servicios
+usa el filtro legacy `id_categoria = 2`; los contratos se filtran por cliente,
+`parte = 'CLIENTE'`, `old = 0` e `id_estado = 1`, y la UI muestra `No Aplica`
+con valor `0`.
+
 Rama local actual al crear este archivo: `main`.
 
 Últimos commits relevantes antes de este handoff:
@@ -72,6 +111,99 @@ Rama local actual al crear este archivo: `main`.
 - `ee62c42 docs(erp): estimate legacy module migration scope`
 - `cc774b5 feat(system-users): confirm password reset with shared dialog`
 - `70761f3 feat(cost-orders): complete lifecycle actions and compensation`
+
+### 2026-11-18 — Migración de Presupuesto Revista tipo 3
+
+Se inició la migración de Revista sobre la rama `feature/avisos-presupuestos`,
+preservando cambios locales preexistentes de Avisos y Clasificados. La auditoría
+read-only confirmó `presup_revis`/`det_revis`, `ordenes.tpo_doc = 'revista'`,
+relaciones `sys_oc_ppto.modulo = 3` y ausencia de triggers en las tablas auditadas.
+La implementación nueva agrega API NestJS, páginas React, rutas y cliente API.
+El seed `021_seed_revista_budget_actions.sql` fue aplicado y validado de forma
+idempotente en la base local `bd_medios`; aún debe aplicarse en cada VM destino.
+
+La impresión de orden excluye SPA/IVA SPA y actualiza los contadores legacy.
+Billing, OP, cargos e incentivos tienen ramas específicas de tipo 3. El smoke
+mutante contra datos reales y roles no-root sigue pendiente; no se debe marcar
+Revista como Migrado funcional hasta completar esa evidencia.
+La revisión independiente corrigió y revalidó el remapeo de relaciones OC al
+reemplazar, el IVA de la orden y los defaults financieros propios de Revista.
+La revisión nativa high-risk quedó pendiente porque el runtime rechazó la
+selección JSON de archivos no rastreados; no se creó autoridad ni recibo.
+2026-12-10: el listado de Revista normaliza fechas SQL/ISO antes de mostrarlas,
+evitando `Invalid Date` cuando la API entrega fecha con hora o zona horaria.
+La pantalla de Roles/Permisos también reconoce el módulo técnico
+`revista-budgets` como “Presupuesto Revista”; las acciones solo aparecen después
+de que existan en `app_actions` mediante el seed 021.
+El formulario de Revista ahora replica el flujo de Clasificados: la cabecera se
+crea primero, luego aparece `Agregar detalle`, el detalle se captura en un modal
+específico y la sección de órdenes de costo permite consultar y asociar valores
+disponibles con validación visible.
+En alta nueva, Revista carga IVA, SPA e IVA SPA inmediatamente desde
+`GET /budgets/revista/defaults`, igual que Clasificados; no espera a que se
+seleccionen cliente o servicio y no hardcodea porcentajes.
+El catálogo de servicios Revista usa `sys_tipo_servicio.id_categoria = 3`,
+porque el legacy llama `CargarTipoServicio(3)`. Contrato de Consumo muestra
+siempre la opción legacy `0 = No Aplica` y agrega contratos activos filtrados
+por cliente.
+La cabecera Revista no muestra ni envía fechas de facturación ni el campo
+`cargado`: esos campos no existen en `V_Form_New.php`/`V_Form_Update.php` como
+datos editables de esta cabecera.
+El `INSERT` de creación de Revista debe mantener 24 expresiones para las 24
+columnas de `presup_revis`; incluye 16 parámetros variables después de los
+valores fijos de fecha/estado y cuatro valores iniciales de cálculo/estado.
+Después de crear una cabecera Revista, la navegación al modo edición conserva
+un mensaje de éxito mediante el estado de React Router; el formulario lo
+muestra y limpia el estado para no repetir el aviso al refrescar.
+El modal de detalle Revista replica los controles de `V_Form_New.php` y
+`V_Form_Update.php`: Unidad, Tinta y Tipo son selectores; Tinta consulta
+`cat_tintas` y Unidad/Tipo conservan los catálogos legacy. Fecha Inserción usa
+un selector multidía y solo se cierra con `Terminar selección`, no al elegir
+cada fecha ni al pulsar fuera del modal.
+En el detalle Revista, `Valor` y `Total` usan la misma fórmula legacy:
+`tarifa * número de avisos`; ambos muestran ese resultado.
+El resumen de Revista calcula y expone `totalDescuento`, `baseDescuento`,
+`totalIva`, `totalSpa` y `totalIvaSpa` desde el servicio API, usando la fórmula
+legacy antes de que el frontend renderice los valores.
+La consulta de detalles de OC Revista valida el presupuesto por el `:id` de la
+ruta y luego valida la OC por cliente, proveedor, estado, tipo externo,
+módulo Revista e IVA. Sus errores distinguen presupuesto inexistente de OC
+inexistente o no compatible.
+Regla técnica para todos los repositorios: `DbService.execute()` ya devuelve el
+arreglo de filas (`RowDataPacket[]`); no debe desestructurarse como
+`const [rows] = await this.db.execute(...)`. En cambio,
+`PoolConnection.execute()` dentro de `DbService.transaction()` sí devuelve la
+tupla `[rows, fields]`. Confundir ambas APIs hace que `rows[0]` sea `undefined`
+y puede producir falsos mensajes de `not-found`.
+Cuando `tipo_ppto` de la OC pertenece a otro módulo, la API informa el tipo
+registrado (`Avisos`, `Clasificados`, `Revista` o su código) en lugar de
+reportar incorrectamente que falta el presupuesto.
+Al agregar un detalle Revista desde una OC, el backend debe persistir también
+`tinta_id` y `unidad`, porque `tinta_id` es obligatorio en `det_revis`. La
+combinación legacy observada para estos detalles es Policromía (`tinta_id=3`)
+y unidad `2`; omitirla produce `ER_NO_DEFAULT_FOR_FIELD`.
+Un detalle Revista asociado a una OC no se puede editar, pero sí se puede
+eliminar mientras el presupuesto esté editable. El backend resta el valor
+asignado del detalle de la OC, recalcula `sys_orden_costos` y elimina la fila
+de `sys_oc_ppto`; la interfaz debe mostrar el botón de eliminar aunque muestre
+la leyenda de solo lectura. Si la OC estaba finalizada (`id_estado=8`) y al
+eliminar vuelve a tener saldo, se reabre con el estado legacy `27`. Los errores
+de eliminación no se convierten en respuestas exitosas.
+El backend normaliza explícitamente todos los campos del detalle antes de
+persistirlos, convirtiendo textos/números ausentes en `NULL` o valores seguros;
+no envía `undefined` a mysql2.
+La primera ejecución reveló que MariaDB no aceptaba el alias derivado sin nombres
+explícitos de columna; se corrigió el seed y se confirmó el `COMMIT` exacto sin
+duplicados.
+
+Archivos principales:
+
+- `apps/api/src/budgets/revista/`
+- `apps/web/src/pages/RevistaBudget*.tsx`
+- `apps/web/src/routes/AppRoutes.tsx`
+- `apps/web/src/services/api.ts`
+- `database/sql/021_seed_revista_budget_actions.sql`
+- `docs/sql/021_seed_revista_budget_actions.sql`
 
 ## Trabajo pendiente incluido en el handoff inicial
 
@@ -583,6 +715,115 @@ revisar esos consumidores.
 - Confirmar duplicar/reemplazar, soportes y contenido de impresión contra legacy.
   No se inventa resultado sin esa ejecución.
 
+## Migración de Presupuesto Clasificados tipo 2 — 2026-11-18
+
+Se auditó y se implementó el submódulo legacy `Clasificado` sobre las tablas
+`presup_clasificados`, `det_clasi`, `pre_orden_clasificado`, `ordenes`,
+`sys_oc_ppto`, `sys_historial_orden` y `sys_adjunto_ppto`. La API nueva valida
+menú y acciones mediante `app_actions`, conserva `sys_oc_ppto.modulo = 2`,
+remapea relaciones al reemplazar detalles, persiste `pscf_numorden` y crea la
+fila de `ordenes` al imprimir una orden cuando no existe. La UI agrega listado,
+formulario, impresión, orden y soportes siguiendo la línea visual de Avisos y
+Producción. El seed `020_seed_clasificado_budget_actions.sql` registra las diez
+acciones administrables sin asignarlas automáticamente a roles; el runner las
+incluye para aplicación manual.
+
+La verificación estática y los typechecks API/Web pasan. La evaluación nativa
+clasificó el candidato como high risk, pero su revisión no avanzó porque el
+runtime rechazó la selección JSON de archivos no rastreados; no se creó autoridad
+ni aprobación de review. Queda pendiente smoke mutante aislado con datos reales y aplicación aprobada del seed para comprobar
+roles no-root, cálculos, impresión, soportes y reversas OC en una base operativa.
+No se modificó `Erp/`.
+- `apps/api/src/budgets/clasificados/`
+- `apps/web/src/pages/ClassifiedBudget*.tsx`
+- `apps/web/src/routes/AppRoutes.tsx`
+- `apps/web/src/services/api.ts`
+- `database/sql/020_seed_clasificado_budget_actions.sql`
+- `scripts/apply-media-budget-seeds.js`
+- `odd/tasks/presupuesto-clasificados.md`
+
+### 2026-11-30 — Modal de detalle de Clasificados
+
+El formulario de Clasificados ahora sigue el flujo visible de Avisos: el detalle
+completo se captura en un modal reutilizable para agregar o actualizar, mientras la
+vista principal conserva únicamente el resumen. Cabecera, detalle, eliminación y
+asociación de OC muestran estados de operación y mensajes visibles; la validación
+del valor asignado a OC ya no falla en silencio. Se conservaron contratos,
+payloads, cálculos, permisos y backend.
+
+El 2026-11-19 se aplicó únicamente el seed `020` en `bd_medios`: las diez
+acciones `clasificados-budgets.*` y los menús singulares de Clasificados quedaron
+activos. Se corrigió la constante de menús del backend y se agregó la etiqueta
+`Presupuesto Clasificados` en `RolePermissions`. El formulario ahora sigue la
+estructura de Avisos, incluye los campos legacy del detalle, selector multidía,
+publicaciones derivadas y valores calculados readonly. Los permisos de ejecución
+no se asignan automáticamente a roles; deben otorgarse desde Roles/Permisos.
+
+El 2026-11-30 se corrigió la creación de Clasificados: el `INSERT` de
+`presup_clasificados` tenía un valor parametrizado faltante frente a sus 24
+columnas y producía `ER_WRONG_VALUE_COUNT_ON_ROW`. El SQL quedó balanceado con
+24 columnas y 24 valores; `npm run typecheck` de API pasa.
+
+La creación también transporta el mensaje de éxito mediante `location.state` al
+redirigir a edición y lo muestra en la pantalla destino, replicando el patrón de
+Avisos y evitando perder el feedback después de guardar.
+
+El detalle de Clasificados usa el mismo selector multidía de Avisos para días
+de publicación: conserva fechas ISO separadas por comas, deriva `publica` de
+la cantidad seleccionada y mantiene `numAvisos` independiente. El modal
+conserva su estructura visual y ordena los campos según legacy.
+
+La tabla de detalles muestra `Detalle` (`row.detalle`) en lugar de `Título`,
+evitando desplegar títulos largos en el listado y siguiendo la presentación
+legacy.
+
+También se retiró del formulario la tarjeta lateral redundante `Estado`; el
+estado continúa disponible donde corresponde sin duplicar información visual.
+
+La consulta de detalles desde una orden de costo ahora devuelve mensajes de
+validación legibles en lugar de códigos internos como `not-found`. Valida
+existencia, estado disponible, cliente, proveedor, tipo externo, tipo de
+presupuesto e IVA, siguiendo `C_Ppto::searchOrdCosto` del legacy.
+
+La OC `43050` fue verificada como externa con `tipo_ppto = NULL`; coincide con
+el presupuesto Clasificados `373981` en cliente, proveedor e IVA y debe pasar
+la validación legacy. La consulta nueva de Clasificados también fue alineada
+con Avisos para retornar únicamente las filas de detalles, no el tuple completo
+de MySQL.
+
+El wrapper HTTP del frontend usa `cache: 'no-store'` por defecto. Esto evita
+que Vite/navegador reutilice respuestas `304 Not Modified` antiguas en consultas
+de API, especialmente al consultar detalles de órdenes de costo.
+
+El flujo real de asociación de OC de Clasificados fue validado con presupuesto
+`373981` y OC `43050`. `costDetails` usa transacción MySQL igual que Avisos para
+recibir correctamente `[rows, fields]`; `addCost` informa el campo obligatorio
+`dclasi_negrilla=0`. La asociación quedó persistida en `sys_oc_ppto` con módulo
+`2`, detalle OC `21110`, detalle Clasificados `207834` y valor `199026`.
+
+Al eliminar un detalle de una orden de costo que ya tiene asociaciones en
+`sys_oc_ppto`, la asociación se elimina pero el detalle del presupuesto no se
+borra. El repositorio de órdenes recalcula `valor_asignado_oc` y `ordcos_id`
+desde las asociaciones restantes; si no queda ninguna, ambos quedan en cero o
+`NULL`, por lo que el detalle vuelve a comportarse como propio y editable.
+Esta limpieza es genérica para los módulos definidos en `BUDGET_STRUCTURES`.
+
+La duplicación de Clasificados corregida en diciembre de 2026 debe mantener 19
+parámetros dinámicos en el `INSERT` de la cabecera y únicamente `-1, 0` para
+`num_impresiones` y `cargado`; un placeholder faltante producía
+`ER_WRONG_ARGUMENTS` antes de copiar los detalles.
+La duplicación de Revista mantiene la misma correspondencia: 19 parámetros
+dinámicos en la cabecera (`nid` más 18 valores copiados) y únicamente `-1, 0`
+para `num_impresiones` y `cargado`. La creación normal usa 17 parámetros
+dinámicos (`id` más 16 valores) y conserva `0, 0, -1, 0` como valores fijos.
+La copia de cada detalle relacionado requiere 30 valores; también se corrigió
+el placeholder faltante en ese `INSERT`, que producía `ER_WRONG_VALUE_COUNT_ON_ROW`.
+
+El imprimible de Clasificados usa ahora la misma estructura visual de Avisos y
+Producción Externa: empresa, cabecera de documento, datos compactos, observaciones,
+totales, nota y firmas. La única variación funcional es su tabla propia de items
+con sección, título, palabras, publicaciones, fechas, tarifa, valor y total.
+
 ## Fundación de Presupuestos de Avisos tipo 1 — 2026-10-28
 
 La primera unidad autónoma de la migración de Avisos quedó en la rama
@@ -725,6 +966,63 @@ CSV legacy de `detavi_fechinser`, manteniendo `detavi_numavisos` sincronizado.
 - `docs/avisos-budget-catalogs.md`
 - `docs/apply-progress.md`
 
+### Modal de detalles de Avisos — 2026-11-19
+
+`AvisosBudgetForm` conserva el formulario completo de detalle y sus payloads,
+pero lo presenta en un modal con scroll interno para no comprimir la pantalla.
+`Agregar detalle` aparece junto a `Guardar cabecera`; `Editar detalle` abre el
+modal precargado. También se agregó `Agregar desde orden de costo` en el
+encabezado, que lleva al panel existente de consulta y asociación de OC sin
+alterar sus endpoints ni validaciones backend.
+
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `docs/apply-progress.md`
+- `docs/modules-status.md`
+
+### Corrección de catálogos y campos de Avisos — 2026-11-19
+
+Se verificó contra legacy que los servicios de Avisos se obtienen con
+`M_Manager::CargarTipoServicio(1)`, cuyo filtro es `id_categoria=1`; no debe
+usarse `tipo=1` ni cargar todos los servicios. Contrato de Consumo se carga al
+seleccionar cliente desde `sys_contratos`, mostrando número, valor y vigencia,
+y agrega `No Aplica` con valor `0`. Se retiraron del formulario y payload los
+campos Fecha facturación proveedor, Fecha facturación y Cargado porque legacy no
+los expone; las columnas internas no se modifican al actualizar.
+Los catálogos Unidad y Tipo de detalle replican directamente los valores
+hardcodeados de `V_Form_New.php`; no dependen de `sys_parameter`.
+En `/nuevo`, `Guardar cabecera` se habilita solo con los campos obligatorios
+completos; los botones de detalle y de orden de costo se habilitan únicamente
+después de guardar la cabecera y obtener su id, manteniendo operaciones
+separadas como en legacy.
+
+El 2026-11-30 se corrigió el `INSERT` de creación de `presup_avisos`: faltaba
+el placeholder correspondiente a `psav_ivaspa`, causando
+`ER_WRONG_VALUE_COUNT_ON_ROW`. El SQL quedó con 27 columnas, 27 valores y 20
+parámetros.
+
+También se corrigió el feedback de creación: Avisos ahora transporta el mensaje
+de éxito mediante `location.state` al navegar a edición, siguiendo el patrón de
+`CostOrderForm`. Actualización de cabecera, detalles, eliminación y asociación
+desde orden de costo muestran mensajes de éxito o error.
+
+El selector de días de publicación usa un popover compacto multi-fecha, oculto
+inicialmente, que permanece abierto después de cada selección y se cierra con
+botón o clic externo. El imprimible no muestra `Incentivo
+histórico`: ese dato provenía de `presup_avisos.incentivo_x_servicio`, pero no
+está expuesto en las vistas legacy de Avisos. La separación visual entre items
+del imprimible se reforzó con una línea inferior de 2px y mayor contraste.
+
+El 2026-11-30 se corrigieron las dos sentencias de duplicación de
+`presup_avisos`: omitían valores antes de los defaults internos y provocaban
+`ER_WRONG_VALUE_COUNT_ON_ROW`. Ambas rutas ahora tienen 27 columnas y 27
+valores; `psav_valor`, `psav_total` e `incentivo_x_servicio` usan parámetros,
+con `num_impresiones=-1` y `cargado=0` conservados.
+
+- `apps/api/src/budgets/avisos/avisos-budgets.repository.ts`
+- `apps/web/src/pages/AvisosBudgetForm.tsx`
+- `Erp/application/controllers/Managerbudget/C_Ppto.php`
+- `Erp/application/models/Managerbudget/M_Manager.php`
+
 ### Slice de impresión visual de Avisos tipo 1 — 2026-10-28
 
 El imprimible de Avisos quedó implementado en `AvisosBudgetPrint.tsx` siguiendo la
@@ -830,6 +1128,23 @@ visual de Externa/OC.
 - `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
 - `apps/web/src/pages/AvisosBudgetForm.tsx`
 - `docs/apply-progress.md`
+
+### Auditoría de paridad legacy y acciones de Avisos — 2026-11-18
+
+La auditoría comparó las fuentes legacy y la implementación nueva para alta,
+edición, detalles, fechas/cálculos, duplicar, reemplazar, anular, impresión,
+soportes, órdenes de costo, observaciones, permisos y payloads. Se corrigió la
+regla de edición: un presupuesto activo solo es editable mientras
+`num_impresiones = -1`; la condición se aplica en listado, respuesta de detalle
+y transacción backend. También se restauraron las acciones `Imprimir` e
+`Imprimir Orden` para presupuestos anulados, protegidas por `view-anule`, con
+contadores de impresión conservados. El smoke mutante con datos reales y roles
+no-root sigue pendiente de credenciales o fixtures autorizados.
+
+- `apps/api/src/budgets/avisos/avisos-budgets.repository.ts`
+- `apps/api/src/budgets/avisos/avisos-budgets.service.ts`
+- `docs/apply-progress.md`
+- `docs/modules-status.md`
 
 ### Corrección BLOCK del layout DOM de detalles de Avisos — 2026-10-29
 
