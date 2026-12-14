@@ -38,6 +38,8 @@ import AvisosBudgetForm from '../pages/AvisosBudgetForm';
 import AvisosBudgetSupport from '../pages/AvisosBudgetSupport';
 import AvisosBudgetPrint from '../pages/AvisosBudgetPrint';
 import ClassifiedBudgets from '../pages/ClassifiedBudgets';
+import ImpresosBudgets from '../pages/ImpresosBudgets';
+import ImpresosBudgetForm from '../pages/ImpresosBudgetForm';
 import ClassifiedBudgetForm from '../pages/ClassifiedBudgetForm';
 import ClassifiedBudgetSupport from '../pages/ClassifiedBudgetSupport';
 import ClassifiedBudgetPrint from '../pages/ClassifiedBudgetPrint';
@@ -56,7 +58,6 @@ const budgetTypes = [
   { slug: 'television', label: 'Televisión' },
   { slug: 'produccion-externa', label: 'Producción Externa' },
   { slug: 'publicidad-exterior', label: 'Publicidad Exterior' },
-  { slug: 'impreso', label: 'Impreso' },
   { slug: 'articulos-publicitarios', label: 'Artículos Publicitarios' },
 ];
 
@@ -157,6 +158,9 @@ export default function AppRoutes() {
         <Route path="/medios/presupuestos/avisos/:id/editar" element={<AvisosBudgetForm />} />
         <Route path="/medios/presupuestos/avisos/:id/soporte-pauta" element={<AvisosBudgetSupport />} />
         <Route path="/medios/presupuestos/clasificado/listar" element={<ClassifiedBudgets />} />
+        <Route path="/medios/presupuestos/impreso/listar" element={<ImpresosBudgets />} />
+        <Route path="/medios/presupuestos/impreso/nuevo" element={<ImpresosBudgetForm />} />
+        <Route path="/medios/presupuestos/impreso/:id/editar" element={<ImpresosBudgetForm />} />
         <Route path="/medios/presupuestos/clasificado/nuevo" element={<ClassifiedBudgetForm />} />
         <Route path="/medios/presupuestos/clasificado/:id/editar" element={<ClassifiedBudgetForm />} />
         <Route path="/medios/presupuestos/clasificado/:id/soporte-pauta" element={<ClassifiedBudgetSupport />} />

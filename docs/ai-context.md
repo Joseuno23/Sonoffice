@@ -63,6 +63,23 @@ Si un agente empieza a trabajar en Windows, debe leer este archivo ANTES de toca
 
 ## Estado actual del repo
 
+### Impresos (módulo 9) — etapa parcial T2
+
+Listado, filtros y cabecera en `/medios/presupuestos/impreso/listar` y `/budgets/impresos`.
+La búsqueda automática (350 ms) y los estados presentes en `impresos` reinician la página.
+El servidor aplica ambos filtros antes del conteo y la paginación. El listado es global;
+el menú contextual solo ofrece edición si el rol, el equipo y el presupuesto lo permiten.
+En Valores se pueden modificar descuento, IVA y SPA. El IVA sobre SPA es de solo lectura:
+el alta usa la configuración y la edición conserva la tasa histórica bajo bloqueo.
+Si se envía una tasa distinta, el servidor responde «El IVA sobre SPA es de solo lectura.»
+Aplicar manualmente `docs/sql/022_seed_impreso_budget_actions.sql` después de 012 y 018.
+Administrar el menú Impreso > Listar y `impresos-budgets.create` / `edit` en Roles/Permisos.
+El alcance `impresos` separa el cliente con SPA especial del cliente restringido por equipo.
+El alta bloquea el consecutivo `presupuesto` y crea la orden. La edición exige estado activo
+sin impresiones y recalcula desde `det_impresos`; el cambio de proveedor se bloquea con OC.
+Pruebas: `node --test tests/impresos/*.test.cjs`. Pendientes T3–T5: detalles, costos,
+acciones de orden, anulación, duplicación, reemplazo, impresión y soportes.
+
 ### 2026-12-14 — Cambio de proveedor con detalle asociado a OC
 
 Los módulos migrados Avisos (módulo 1), Clasificados (módulo 2), Revista

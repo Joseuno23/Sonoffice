@@ -84,6 +84,12 @@ async function reqBlob(path, options: any = {}) {
 }
 
 export const api = {
+  getImpresosBudgets: (filters: Record<string,string>) => req('/budgets/impresos?' + new URLSearchParams(filters)),
+  getImpresosForm: (id?: string) => req('/budgets/impresos/' + (id ? encodeURIComponent(id) : 'new')),
+  getImpresosOptions: (client: string, editing: boolean) =>
+    req(`/budgets/impresos/options/${encodeURIComponent(client)}?action=${editing ? 'edit' : 'create'}`),
+  saveImpresosBudget: (id: string | undefined, body: object) =>
+    req('/budgets/impresos' + (id ? '/' + encodeURIComponent(id) : ''), { method:id ? 'PUT' : 'POST', body:JSON.stringify(body) }),
   login: (email, password) => req('/auth/login', { method: 'POST', body: JSON.stringify({ username: email, password }) }),
   changeRequiredPassword: (payload) => req('/auth/change-required-password', { method: 'POST', body: JSON.stringify(payload) }),
   forgotPassword: (payload) => req('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }),
