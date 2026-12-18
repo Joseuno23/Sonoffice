@@ -22,6 +22,19 @@ check('searchOrdCosto old and current validations', function ($f) {
     }
 });
 
+check('addDetailPpto partial allocation preserves order state', function ($f) {
+    $r = detailRequest(['dimp_total'=>4000,'ppto'=>42,'detalle_orden'=>61,'ordcos_id'=>501,'valor_asignado_oc'=>4000] + $f['detail'],$f);
+    $r->db->reads['sys_detalle_costo'] = [['total_cobrado'=>1000]];
+    $r->db->reads['sys_orden_costos'] = [$f['cost']];
+    $r->db->reads['sys_oc_ppto o'] = [['cobrado'=>5000]];
+    same('OK',$r->run('addDetailPpto')['res']);
+    $w = $r->db->writes;
+    same(4000,$w['insert']['sys_oc_ppto'][0]['cobrado_item']);
+    same(4000,$w['insert']['det_impresos'][0]['dimp_total']);
+    same([['total_cobrado'=>5000]],$w['update']['sys_detalle_costo']);
+    same([['cobrado'=>5000,'faltante'=>6000]],$w['update']['sys_orden_costos']);
+});
+
 check('addDetailPpto closes fully charged cost order', function ($f) {
     $r = detailRequest($f['detail'] + ['ppto'=>42,'detalle_orden'=>61,'ordcos_id'=>501,'valor_asignado_oc'=>10000],$f);
     $r->db->reads['sys_detalle_costo'] = [['total_cobrado'=>1000]];

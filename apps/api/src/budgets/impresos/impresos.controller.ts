@@ -8,6 +8,12 @@ import { ImpresosService } from './impresos.service';
 export class ImpresosController {
   constructor(private readonly service: ImpresosService) {}
 
+  @Post(':id/details/:action')
+  details(@AuthUser() user: RequestUser, @Param('id') id: string, @Param('action') action: string,
+    @Body() input: Record<string,unknown>) {
+    return this.service.details(user,id,action,input);
+  }
+
   @Get()
   list(@AuthUser() user: RequestUser, @Query() query: Record<string,string>) {
     return this.service.list(user,query);

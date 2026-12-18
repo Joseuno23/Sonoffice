@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AlertMessage from '../components/AlertMessage';
+import Details from './impresos/Details';
 import { fmtMoneyFull } from '../lib/format';
 import { api } from '../services/api';
 import { changeClient, preview, type Defaults, type Fields, type Option } from './impresos/header';
@@ -78,7 +79,8 @@ export default function ImpresosBudgetForm() {
   const totals = preview(fields);
   const back = () => navigate(`${base}/listar`);
   const heading = {margin:0,fontSize:16};
-  return <form onSubmit={save} style={{animation:'scfade .25s ease',maxWidth:1200,margin:'0 auto'}}>
+  return <div style={{animation:'scfade .25s ease',maxWidth:1200,margin:'0 auto'}}>
+    <form onSubmit={save}>
     <style>{`
       .impresos-budget-layout { display:grid; grid-template-columns:minmax(0,1.85fr) minmax(280px,1fr); gap:20px; align-items:start }
       @media(max-width:900px) { .impresos-budget-layout { grid-template-columns:minmax(0,1fr) } }
@@ -140,5 +142,8 @@ export default function ImpresosBudgetForm() {
         </aside>
       </div>
     </fieldset>}
-  </form>;
+    </form>
+    {id && data && <Details key={id} id={id} disabled={saving}
+      onValue={value=>setFields(previous=>({...previous,imp_valor:value}))} />}
+  </div>;
 }

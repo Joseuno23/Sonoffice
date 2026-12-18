@@ -63,7 +63,7 @@ Si un agente empieza a trabajar en Windows, debe leer este archivo ANTES de toca
 
 ## Estado actual del repo
 
-### Impresos (módulo 9) — etapa parcial T2
+### Impresos (módulo 9) — etapa parcial T3
 
 Listado, filtros y cabecera en `/medios/presupuestos/impreso/listar` y `/budgets/impresos`.
 La búsqueda automática (350 ms) y los estados presentes en `impresos` reinician la página.
@@ -77,8 +77,15 @@ Administrar el menú Impreso > Listar y `impresos-budgets.create` / `edit` en Ro
 El alcance `impresos` separa el cliente con SPA especial del cliente restringido por equipo.
 El alta bloquea el consecutivo `presupuesto` y crea la orden. La edición exige estado activo
 sin impresiones y recalcula desde `det_impresos`; el cambio de proveedor se bloquea con OC.
-Pruebas: `node --test tests/impresos/*.test.cjs`. Pendientes T3–T5: detalles, costos,
-acciones de orden, anulación, duplicación, reemplazo, impresión y soportes.
+Aplicar manualmente `docs/sql/023_seed_impreso_budget_detail_actions.sql` después de 022.
+En edición se requieren `edit` y `detail-list`; habilitar por rol `detail-add`, `detail-edit`,
+`detail-delete`, `cost-search`, `cost-assign` (requiere consulta) y `cost-reverse` según corresponda.
+Los detalles se guardan por separado, sin reemplazar cambios pendientes de la cabecera.
+La asignación usa el importe elegido, no la cantidad por precio unitario. Solo se pueden
+asignar y revertir órdenes actuales de `sys_orden_costos`. Hasta `oc_old` inclusive,
+`ord_costos` y `det_ordcostos` son de solo consulta. Revisar el límite y `credit_exclusions` antes de habilitar roles.
+Pruebas: `node --test tests/impresos/*.test.cjs`. Pendientes T4–T5: acciones de orden,
+anulación, duplicación, reemplazo, impresión y soportes.
 
 ### 2026-12-14 — Cambio de proveedor con detalle asociado a OC
 

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { DbService } from '../../db/db.service';
 
-const MODULE_ID = 9;
+export const MODULE_ID = 9;
 const DOCUMENT = 'impresos';
 const ACTIVE = 1;
 const UNPRINTED = -1;
@@ -44,9 +44,26 @@ function fields(h: Header) {
     h.order, h.quote, h.note, h.discount, h.iva, h.spa, h.ivaSpa];
 }
 
+export async function totals(c: PoolConnection, id: number, discount: number, iva: number, spaRate: number, ivaSpa: number) {
+  const [[sum]] = await c.execute<RowDataPacket[]>(`SELECT COALESCE(SUM(dimp_total),0) value FROM det_impresos WHERE imp_id=?`, [id]);
+  const value = Number(sum.value);
+  const net = value - value*discount/100;
+  const spa = net*spaRate/100;
+  return {value,total:net + net*iva/100 + spa + spa*ivaSpa/100};
+}
+
 @Injectable()
 export class ImpresosRepository {
   constructor(private readonly db: DbService) {}
+
+  withDetails<T>(id: number, work: (c: PoolConnection,row: RowDataPacket) => Promise<T>) {
+    return this.db.transaction(async c => {
+      const [[row]] = await c.execute<RowDataPacket[]>(`SELECT imp_id,est_id,num_impresiones,pvcl_id_clie,pvcl_id_prov,
+        imp_iva,imp_desc,imp_spa,imp_ivaspa FROM impresos WHERE imp_id=? FOR UPDATE`,[id]);
+      if (!row || Number(row.imp_id)!==id || !editable(row)) throw new BudgetError('Presupuesto no disponible para edición.');
+      return work(c,row);
+    });
+  }
 
   async list(f: Filters) {
     const pageSize = 10;
@@ -184,11 +201,7 @@ export class ImpresosRepository {
       await this.validate(c,h,false);
       const [[order]] = await c.execute<RowDataPacket[]>(`SELECT ord_id FROM ordenes WHERE doc_id=? AND tpo_doc=? LIMIT 1 FOR UPDATE`, [id,DOCUMENT]);
       if (!order) throw new BudgetError('Orden no encontrada.');
-      const [[sum]] = await c.execute<RowDataPacket[]>(`SELECT COALESCE(SUM(dimp_total),0) value FROM det_impresos WHERE imp_id=?`, [id]);
-      const value = Number(sum.value);
-      const net = value - value*h.discount/100;
-      const spa = net*h.spa/100;
-      const total = net + net*h.iva/100 + spa + spa*ivaSpa/100;
+      const {value,total} = await totals(c,id,h.discount,h.iva,h.spa,ivaSpa);
       await c.execute(`UPDATE impresos SET usr_mod=?,pvcl_id_clie=?,pvcl_id_prov=?,camp_id=?,pdcl_id=?,tpsv_id=?,
         contrato=?,imp_numorden=?,imp_numcotizacion=?,imp_observacion=?,imp_desc=?,imp_iva=?,imp_spa=?,imp_ivaspa=?,
         imp_valor=?,imp_total=? WHERE imp_id=?`, [user,...fields({...h,ivaSpa}),value,total,id]);

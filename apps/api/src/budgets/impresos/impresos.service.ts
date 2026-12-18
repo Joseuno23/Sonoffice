@@ -3,6 +3,7 @@ import { RequestUser } from '../../auth/auth-user.decorator';
 import { PermissionsService } from '../../permissions/permissions.service';
 import { FinancialTaxParametersService } from '../../financial-parameters/financial-tax-parameters.service';
 import { BudgetError, editable, Header, ImpresosRepository } from './impresos.repository';
+import { detailMessages, processDetails } from './details';
 
 const menus = ['media.budgets.impreso.list','media.budgets.impreso'];
 type Input = Record<string,unknown>;
@@ -72,6 +73,22 @@ export class ImpresosService {
       }));
       return {...result, rows, moduleActions:[...actions]};
     });
+  }
+
+  details(user: RequestUser, budget: string, action: string, input: Input) {
+    const valid = Object.prototype.hasOwnProperty.call(detailMessages,action);
+    return this.run(user,valid ? action : '',async actions => {
+      if (!valid || !actions.has('edit') || !actions.has('detail-list') ||
+          (action === 'cost-assign' && !actions.has('cost-search'))) throw new BudgetError('Acceso denegado.');
+      const scope = await this.repo.scope(user.roleId);
+      const key = id(budget);
+      return this.repo.withDetails(key,async (connection,row) => {
+        checkClient(scope,Number(row.pvcl_id_clie));
+        checkSpaTax(input.imp_ivaspa,Number(row.imp_ivaspa));
+        if (input.imp_id !== undefined && id(input.imp_id) !== key) throw new BudgetError('Presupuesto incorrecto.');
+        return processDetails(connection,row,action,input,actions);
+      });
+    },valid ? detailMessages[action] : null);
   }
 
   private async defaults() {

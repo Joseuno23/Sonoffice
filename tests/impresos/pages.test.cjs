@@ -87,6 +87,80 @@ function listing(actions = ['edit']) {
   return { page, requests };
 }
 
+test('assignment confirmation replaces the editor, restores a cancelled draft and submits once',async()=>{
+  const assignments = [];
+  const page = mount('impresos/Details',{
+    async impresosDetails(id,action,body) {
+      if (action==='detail-list') return {success:true,data:{
+        actions:['detail-add','cost-search','cost-assign'],rows:[],elements:[],concepts:[],units:[],
+      }};
+      if (action==='cost-search') {
+        assert.deepEqual(body,{ordcos_id:'30375'});
+        return {success:true,data:{items:[{id_detalle:61,detalle:'Print',available:120,total:220}]}};
+      }
+      assignments.push({action,body});
+      return {success:true,message:'Costo asignado.',data:{value:120}};
+    },
+  });
+  const editor = () => page.find(node=>node.props.role==='dialog');
+  const field = title => page.find(node=>node.type==='label' && node.props.children[0]===title).children[1].props;
+  await page.render();
+  await page.render();
+  page.button('Agregar detalle').onClick();
+  await page.render();
+  field('Orden de costo').onChange({target:{value:'30375'}});
+  await page.render();
+  await page.button('Buscar orden').onClick();
+  await page.render();
+  page.button('Asignar').onClick();
+  await page.render();
+  for (const [title,value] of [['Pieza','2'],['Concepto','3'],['Unidad','1']]) {
+    page.find(node=>node.props.title===title && node.props.onSelect).onSelect(value);
+    await page.render();
+  }
+  field('Tintas').onChange({target:{value:'2'}});
+  await page.render();
+  page.button('Guardar detalle').onClick();
+  await page.render();
+  assert.equal(page.all('ConfirmDialog').length,1);
+  assert.ok(!editor(),'the editor must not cover the confirmation');
+  page.all('ConfirmDialog')[0].onCancel();
+  await page.render();
+  assert.ok(editor());
+  assert.equal(field('Tintas').value,'2');
+  assert.equal(field('Observaciones').value,'Print');
+  assert.deepEqual(assignments,[]);
+  page.button('Guardar detalle').onClick();
+  await page.render();
+  await page.all('ConfirmDialog')[0].onConfirm();
+  await page.render();
+  assert.deepEqual(assignments,[{action:'cost-assign',body:{
+    dimp_cantidad:1,dimp_valor:0,ordcos_id:'30375',detalle_orden:61,dimp_observacion:'Print',
+    valor_asignado_oc:120,elemento_id:'2',concp_id:'3',unidad:'1',dimp_tintas:'2',
+  }}]);
+  assert.ok(!editor());
+  assert.equal(page.all('ConfirmDialog').length,0);
+  assert.ok(page.find(node=>node.props.children==='Costo asignado.'));
+});
+
+test('detail table shows feedback and never exposes a historical reversal',async()=>{
+  const page = mount('impresos/Details', {async impresosDetails(){return {success:true,data:{
+    actions:['detail-add','cost-reverse'],rows:[{...fixture.detail,dimp_id:70,ordcos_id:500,historical:true}],
+    elements:[],concepts:[],units:[],
+  }}}});
+  await page.render();
+  await page.render();
+  assert.ok(page.button('Agregar detalle'));
+  assert.equal(page.button('Revertir'),undefined);
+  assert.ok(page.all('td').some(cell=>cell.children==='Solo consulta'));
+  page.button('Agregar detalle').onClick();
+  await page.render();
+  assert.ok(page.find(n=>n.props.role==='dialog'));
+  page.button('Guardar detalle').onClick();
+  await page.render();
+  assert.ok(page.find(n=>n.props.children==='Completa los campos obligatorios.'));
+});
+
 test('search waits 350 ms and resets pagination', async () => {
   const { page, requests } = listing();
   await page.render();

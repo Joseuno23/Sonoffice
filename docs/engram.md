@@ -1,5 +1,12 @@
 # Engram Portable Memory Snapshot
 
+### Impresos T3 — costos y detalles
+
+Las órdenes históricas son de solo consulta por decisión del usuario. El límite inclusivo
+`oc_old` procede de `OC_OLD`. El SQL manual 023 agrega los parámetros y siete acciones sin
+otorgar permisos. La reversión valida presupuesto, módulo, detalle, orden y partida bajo bloqueo.
+El saldo se calcula con las asignaciones sin nota de crédito, según `VS_Model::getvaluesOC`.
+
 ### 2026-12-14 — Cambio de proveedor bloqueado por asociación de OC
 
 **What**: Los updates de Avisos, Clasificados, Revista y Producción Externa
