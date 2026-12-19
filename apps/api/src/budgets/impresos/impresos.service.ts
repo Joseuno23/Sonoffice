@@ -4,6 +4,7 @@ import { PermissionsService } from '../../permissions/permissions.service';
 import { FinancialTaxParametersService } from '../../financial-parameters/financial-tax-parameters.service';
 import { BudgetError, editable, Header, ImpresosRepository } from './impresos.repository';
 import { detailMessages, processDetails } from './details';
+import { available, messages, operate } from './operations';
 
 const menus = ['media.budgets.impreso.list','media.budgets.impreso'];
 type Input = Record<string,unknown>;
@@ -65,14 +66,31 @@ export class ImpresosService {
       }
       const result = await this.repo.list({start,end,search:text(query.search).trim(),page:id(query.page ?? 1),
         status:query.status ? id(query.status, true) : undefined,
-        id:query.id ? id(query.id) : undefined, provider:query.provider ? id(query.provider) : undefined});
-      const scope = actions.has('edit') ? await this.repo.scope(user.roleId) : null;
-      const rows = result.rows.map(({pvcl_id_clie, ...row}) => ({
-        ...row,
-        actions: scope !== null && editable(row) && clientAllowed(scope, Number(pvcl_id_clie)) ? ['edit'] : [],
-      }));
+        id:query.id ? id(query.id) : undefined, provider:query.provider ? id(query.provider) : undefined},actions.has('anule'));
+      const scope = ['edit',...Object.keys(messages)].some(key=>actions.has(key)) ? await this.repo.scope(user.roleId) : null;
+      const rows = result.rows.map(row => {
+        const {pvcl_id_clie,linked,...fields} = row;
+        const allowed = scope !== null && clientAllowed(scope,Number(pvcl_id_clie))
+          ? available(row,actions,!!Number(linked)) : [];
+        return {...fields,actions:allowed,...(allowed.includes('anule')?{linked:!!Number(linked)}:{})};
+      });
       return {...result, rows, moduleActions:[...actions]};
     });
+  }
+
+  operation(user:RequestUser,budget:string,action:string,input:Input) {
+    const valid = Object.prototype.hasOwnProperty.call(messages,action);
+    return this.run(user,valid?action:'',async actions=>{
+      if (!valid) throw new BudgetError('Acción no disponible.');
+      const scope = await this.repo.scope(user.roleId);
+      const key = id(budget);
+      return this.repo.withBudget(key,async (connection,row)=>{
+        checkClient(scope,Number(row.pvcl_id_clie));
+        checkSpaTax(input.imp_ivaspa,Number(row.imp_ivaspa));
+        if (input.imp_id!==undefined && id(input.imp_id)!==key) throw new BudgetError('Presupuesto incorrecto.');
+        return operate(connection,row,id(user.userId),actions,action,input);
+      });
+    },valid?messages[action]:null);
   }
 
   details(user: RequestUser, budget: string, action: string, input: Input) {

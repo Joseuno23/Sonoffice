@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AlertMessage from '../components/AlertMessage';
+import ConfirmDialog from '../components/ConfirmDialog';
 import PageHeader from '../components/PageHeader';
 import { fmtMoneyFull } from '../lib/format';
 import { api } from '../services/api';
@@ -13,8 +14,13 @@ import type { CSSProperties } from 'react';
 
 type Row = {
   id:number; fecha:string; cliente:string; proveedor:string; campana:string; usuario:string;
-  estado:string; orden:string; total:number; actions:string[];
+  estado:string; orden:string; total:number; actions:string[]; linked?:boolean;
 };
+const labels:Record<string,string> = {
+  edit:'Editar','add-order':'Agregar orden',duplicate:'Duplicar',replace:'Reemplazar',anule:'Anular','view-anule':'Ver anulación',
+};
+type Operation = {row:Row; action:string};
+type Cancellation = {date:string; number:number; note:string};
 type Result = { rows:Row[]; total:number; pageSize:number; page:number; moduleActions:string[]; statuses:Option[] };
 const initial = { search:'', status:'', page:'1' };
 const border = '1px solid var(--border,#e5e8ec)';
@@ -49,7 +55,12 @@ export default function ImpresosBudgets() {
   const navigate = useNavigate();
   const location = useLocation();
   const [search,setSearch] = useState('');
-  const [menu,setMenu] = useState<{id:number; x:number; y:number}>();
+  const [menu,setMenu] = useState<{row:Row; x:number; y:number}>();
+  const [operation,setOperation] = useState<Operation>();
+  const [info,setInfo] = useState<Cancellation>();
+  const [busy,setBusy] = useState(false);
+  const [value,setValue] = useState('');
+  const [warning,setWarning] = useState('');
   const [query,setQuery] = useState(initial);
   const [data,setData] = useState<Result>();
   const [loading,setLoading] = useState(true);
@@ -77,6 +88,37 @@ export default function ImpresosBudgets() {
       .finally(() => active && setLoading(false));
     return () => { active = false; };
   },[query]);
+
+  async function submit({row,action}:Operation) {
+    if (busy) return;
+    if (action==='anule' && row.linked && !value.trim()) return setWarning('Indica el motivo de anulación.');
+    if (action==='add-order' && !value.trim()) return setWarning('Indica la orden del cliente.');
+    setBusy(true);
+    setWarning('');
+    try {
+      const input = action==='add-order'?{order:value}:action==='anule' && row.linked?{reason:value}:{};
+      const result = await api.impresosOperation(row.id,action,input);
+      if (!result.success) return setWarning(result.message);
+      if (action==='view-anule') return setInfo(result.data);
+      setOperation(undefined);
+      setNotice(result.data.id===row.id?result.message:`${result.message} N.º ${result.data.id}`);
+      setQuery(previous=>({...previous}));
+    } catch {
+      setWarning('No se pudo procesar la acción. Actualiza la consulta.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function select(row:Row,action:string) {
+    setMenu(undefined);
+    if (action==='edit') return navigate(`${base}/${row.id}/editar`);
+    setValue(action==='add-order'?row.orden || '':'');
+    setWarning('');
+    setInfo(undefined);
+    setOperation({row,action});
+    if (action==='view-anule') void submit({row,action});
+  }
 
   const page = Number(query.page);
   const go = (target:number) => setQuery({...query, page:String(target)});
@@ -127,10 +169,10 @@ export default function ImpresosBudgets() {
               <td style={{...cell,...moneyText,textAlign:'right',fontWeight:600,whiteSpace:'nowrap'}}>
                 {fmtMoneyFull(Number(row.total || 0))}
               </td>
-              <td style={{...cell,textAlign:'right'}}>{row.actions.includes('edit') ?
+              <td style={{...cell,textAlign:'right'}}>{row.actions.length ?
                 <button title="Acciones" aria-label="Acciones" onClick={event => {
                   const rect = event.currentTarget.getBoundingClientRect();
-                  setMenu({id:row.id,x:rect.right,y:rect.bottom});
+                  setMenu({row,x:rect.right,y:rect.bottom});
                 }} style={{width:32,height:32,border,background:surface,borderRadius:8,color:muted,
                   cursor:'pointer',display:'inline-grid',placeItems:'center'}}>
                   <Icon d="M12 6h.01M12 12h.01M12 18h.01" size={18} sw={2.5} />
@@ -158,13 +200,31 @@ export default function ImpresosBudgets() {
     </div>
     {menu && <>
       <div onClick={()=>setMenu(undefined)} style={{position:'fixed',inset:0,zIndex:40}} />
-      <div style={{position:'fixed',top:`min(${menu.y+6}px, 100vh - 60px)`,left:Math.max(0,menu.x-190),
+      <div style={{position:'fixed',top:`min(${menu.y+6}px, 100vh - ${menu.row.actions.length*34+24}px)`,left:Math.max(0,menu.x-190),
         width:190,zIndex:41,background:surface,border,borderRadius:10,boxShadow:'var(--shadow-lg)',padding:6}}>
-        <button style={{...nav(false),border:0,width:'100%'}} onClick={()=>navigate(`${base}/${menu.id}/editar`)}>
-          <Icon d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" size={16} sw={2} />Editar
-        </button>
+        {menu.row.actions.map(action=><button key={action} style={{...nav(false),border:0,width:'100%',
+          color:action==='anule'?'#b91c1c':cell.color}} onClick={()=>select(menu.row,action)}>
+          {action==='edit' && <Icon d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" size={16} sw={2} />}
+          {labels[action]}
+        </button>)}
       </div>
     </>}
+    {operation && <ConfirmDialog title={`${labels[operation.action]} · #${operation.row.id}`}
+      tone={operation.action==='anule'?'danger':'default'} loading={busy}
+      confirmLabel={info?'Cerrar':operation.action==='view-anule'?'Reintentar':'Confirmar'}
+      onCancel={()=>setOperation(undefined)} onConfirm={()=>info?setOperation(undefined):submit(operation)}
+      description={<>
+        {operation.action==='add-order' && <label>Orden del cliente
+          <input style={{width:'100%'}} value={value} onChange={event=>setValue(event.target.value)} /></label>}
+        {operation.action==='anule' && (operation.row.linked?'Se revertirán los costos asociados.':'¿Anular este presupuesto?')}
+        {operation.action==='anule' && operation.row.linked && <textarea aria-label="Motivo de anulación" placeholder="Motivo de anulación"
+          rows={3} style={{width:'100%'}} value={value} onChange={event=>setValue(event.target.value)} />}
+        {operation.action==='duplicate' && '¿Duplicar el presupuesto sin las asignaciones de costo?'}
+        {operation.action==='replace' && '¿Crear un reemplazo y transferir las asignaciones de costo?'}
+        {info && <div style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'50vh',overflow:'auto'}}>
+          Fecha: {info.date?.slice(0,10)} · Consecutivo: {info.number || '—'}<br />{info.note}</div>}
+        {warning && <AlertMessage type="error">{warning}</AlertMessage>}
+      </>} />}
     <ToastMessage type="success" message={notice} onDismiss={()=>setNotice('')} />
   </>;
 }

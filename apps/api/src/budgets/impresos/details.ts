@@ -62,7 +62,7 @@ async function list(c:PoolConnection,budget:number,cutoff:number,input:Input,act
   return {rows,elements,concepts,units,actions:[...actions]};
 }
 
-async function checkCredit(c:PoolConnection,client:number,excluded:string) {
+export async function checkCredit(c:PoolConnection,client:number,excluded:string,additional=0) {
   const [[row]] = await c.execute<Row[]>(`SELECT id_status,total_credito,total_recaudado,total_retencion FROM sys_clients
     WHERE id_client=? AND cliente=1 FOR UPDATE`,[client]);
   if (!row || [9999,4].includes(Number(row.id_status))) throw new BudgetError('El cliente está inactivo.');
@@ -74,20 +74,20 @@ async function checkCredit(c:PoolConnection,client:number,excluded:string) {
     WHERE id_cliente=? AND estado NOT IN (9999,47) AND id_servicio NOT IN (${params})),0) +
     COALESCE((SELECT SUM(total)-SUM(cobrado) FROM sys_orden_costos WHERE id_cliente=? AND id_estado NOT IN (4,8)
     AND id_servicio NOT IN (${params})),0) debt`,[client,...ids,client,...ids]);
-  if (Number(balance.debt)-Number(row.total_recaudado)-Number(row.total_retencion)>Number(row.total_credito)) {
+  if (Number(balance.debt)+additional-Number(row.total_recaudado)-Number(row.total_retencion)>Number(row.total_credito)) {
     throw new BudgetError('El cliente supera el límite de crédito. Comunícate con contabilidad.');
   }
 }
 
-async function loadOrder(c:PoolConnection,b:Row,id:number,historical:boolean,reverse=false) {
+export async function loadOrder(c:PoolConnection,b:Row,id:number,historical:boolean,reverse=false,replacing=false) {
   const [[row]] = await c.execute<Row[]>(historical ? `SELECT ordcos_id id_orden,est_id id_estado,tpo_presup tipo_ppto,
     pvcl_id_clie id_cliente,pvcl_id_prov id_proveedor,ordcos_iva iva,tipo FROM ord_costos WHERE ordcos_id=?` :
-    `SELECT id_orden,id_estado,tipo_ppto,id_cliente,id_proveedor,porc_iva iva,tipo,valor FROM sys_orden_costos WHERE id_orden=? FOR UPDATE`,[id]);
+    `SELECT id_orden,id_estado,tipo_ppto,id_cliente,id_proveedor,porc_iva iva,tipo,valor,notas FROM sys_orden_costos WHERE id_orden=? FOR UPDATE`,[id]);
   if (!row || Number(row.id_orden)!==id) throw new BudgetError('La orden no existe.');
   const [cancelled,closed,pending] = historical ? [9999,39,38] : [4,8,25];
   const state = Number(row.id_estado);
   if (state===cancelled) throw new BudgetError('La orden está anulada.');
-  if (state===pending) throw new BudgetError('La orden espera un reemplazo.');
+  if (state===pending && !replacing) throw new BudgetError('La orden espera un reemplazo.');
   if (state===closed && !reverse) throw new BudgetError('La orden está finalizada.');
   if (Number(row.id_cliente)!==Number(b.pvcl_id_clie)) throw new BudgetError('La orden pertenece a otro cliente.');
   if (Number(row.id_proveedor)!==Number(b.pvcl_id_prov)) throw new BudgetError('La orden pertenece a otro proveedor.');
@@ -104,16 +104,21 @@ async function search(c:PoolConnection,b:Row,id:number,historical:boolean) {
   return {historical,items:rows.map(row=>({...row,available:Number(row.total)-Number(row.total_cobrado)}))};
 }
 
-async function changeCost(c:PoolConnection,b:Row,input:Input,cutoff:number,link?:Row) {
+export async function lockCost(c:PoolConnection,order:number,item:number) {
+  const [[cost]] = await c.execute<Row[]>(`SELECT id_orden,id_detalle,total,total_cobrado FROM sys_detalle_costo
+    WHERE id_orden=? AND id_detalle=? FOR UPDATE`,[order,item]);
+  if (!cost || Number(cost.id_orden)!==order || Number(cost.id_detalle)!==item) throw new BudgetError(unavailable);
+  return cost;
+}
+
+export async function changeCost(c:PoolConnection,b:Row,input:Input,cutoff:number,link?:Row) {
   const order = numeric(input.ordcos_id,true);
   if (order<=cutoff) throw new BudgetError(readOnly);
   const item = numeric(link ? link.id_detalle_orden : input.detalle_orden,true);
   const amount = numeric(link ? link.cobrado_item : input.valor_asignado_oc);
   if (!(amount>0) || !Number.isSafeInteger(Number((amount*100).toFixed(6)))) throw new BudgetError('Valor de asignación inválido.');
   const header = await loadOrder(c,b,order,false,!!link);
-  const [[cost]] = await c.execute<Row[]>(`SELECT id_orden,id_detalle,total,total_cobrado FROM sys_detalle_costo
-    WHERE id_orden=? AND id_detalle=? FOR UPDATE`,[order,item]);
-  if (!cost || Number(cost.id_orden)!==order || Number(cost.id_detalle)!==item) throw new BudgetError(unavailable);
+  const cost = await lockCost(c,order,item);
   const [charges] = await c.execute<Row[]>(`SELECT cobrado_item FROM sys_oc_ppto WHERE id_orden=? AND nota_credito=0 FOR UPDATE`,[order]);
   const delta = link ? -amount : amount;
   const charged = Number((charges.reduce((sum,r)=>sum+Number(r.cobrado_item),0)+delta).toFixed(2));
@@ -161,11 +166,15 @@ async function changeExisting(c:PoolConnection,b:Row,action:string,input:Input,c
   }
 }
 
-export async function processDetails(c:PoolConnection,b:Row,action:string,input:Input,actions:Set<string>) {
+export async function costRules(c:PoolConnection) {
   const [rules] = await c.execute<Row[]>(`SELECT parameter_name name,parameter_value value FROM sys_parameter_scoped
     WHERE module_code='impresos' AND parameter_name IN ('oc_old','credit_exclusions') FOR UPDATE`);
   const config = Object.fromEntries(rules.map(r=>[r.name,r.value]));
-  const cutoff = numeric(config.oc_old,true);
+  return {cutoff:numeric(config.oc_old,true),excluded:config.credit_exclusions};
+}
+
+export async function processDetails(c:PoolConnection,b:Row,action:string,input:Input,actions:Set<string>) {
+  const {cutoff,excluded} = await costRules(c);
   if (action==='detail-list') return list(c,b.imp_id,cutoff,input,actions);
   if (action==='cost-search') {
     const order = numeric(input.ordcos_id,true);
@@ -179,6 +188,6 @@ export async function processDetails(c:PoolConnection,b:Row,action:string,input:
   else await changeExisting(c,b,action,input,cutoff);
   const result = await totals(c,b.imp_id,Number(b.imp_desc),Number(b.imp_iva),Number(b.imp_spa),Number(b.imp_ivaspa));
   await c.execute('UPDATE impresos SET imp_valor=?,imp_total=? WHERE imp_id=?',[result.value,result.total,b.imp_id]);
-  if (action==='detail-add' || action==='detail-edit') await checkCredit(c,b.pvcl_id_clie,config.credit_exclusions);
+  if (action==='detail-add' || action==='detail-edit') await checkCredit(c,b.pvcl_id_clie,excluded);
   return result;
 }

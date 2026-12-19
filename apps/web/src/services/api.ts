@@ -85,6 +85,8 @@ async function reqBlob(path, options: any = {}) {
 
 export const api = {
   getImpresosBudgets: (filters: Record<string,string>) => req('/budgets/impresos?' + new URLSearchParams(filters)),
+  impresosOperation: (id:number,action:string,body:object) =>
+    req(`/budgets/impresos/${id}/operations/${encodeURIComponent(action)}`,{method:'POST',body:JSON.stringify(body)}),
   getImpresosForm: (id?: string) => req('/budgets/impresos/' + (id ? encodeURIComponent(id) : 'new')),
   impresosDetails: (id:string,action:string,body:object={}) =>
     req(`/budgets/impresos/${encodeURIComponent(id)}/details/${encodeURIComponent(action)}`,{method:'POST',body:JSON.stringify(body)}),

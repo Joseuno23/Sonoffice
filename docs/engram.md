@@ -1,5 +1,13 @@
 # Engram Portable Memory Snapshot
 
+### Impresos T4 — operaciones
+
+Aplicar 024 después de 023. Para anular con OC, el rol autenticado necesita `anule`
+y `anule-with-cost`, además del motivo obligatorio. Esta regla sustituye el conteo
+de cuentas del sistema anterior. Sin OC se conserva el consecutivo y el flujo de preorden.
+Duplicar excluye las asociaciones; reemplazar transfiere las actuales sin modificar saldos.
+La referencia del cliente es independiente de las OC. Quedan pendientes impresión y soportes.
+
 ### Impresos T3 — costos y detalles
 
 Las órdenes históricas son de solo consulta por decisión del usuario. El límite inclusivo

@@ -3,7 +3,7 @@ import { PoolConnection, RowDataPacket } from 'mysql2/promise';
 import { DbService } from '../../db/db.service';
 
 export const MODULE_ID = 9;
-const DOCUMENT = 'impresos';
+export const DOCUMENT = 'impresos';
 const ACTIVE = 1;
 const UNPRINTED = -1;
 export class BudgetError extends Error {}
@@ -52,9 +52,28 @@ export async function totals(c: PoolConnection, id: number, discount: number, iv
   return {value,total:net + net*iva/100 + spa + spa*ivaSpa/100};
 }
 
+export async function numbered(c:PoolConnection, type:'presupuesto'|'anulacion_ppto', write:(id:number)=>Promise<void>) {
+  const [sequence] = await c.execute<RowDataPacket[]>(`SELECT consecutivo FROM sys_consecutivos WHERE tipo='${type}' FOR UPDATE`);
+  const id = Number(sequence[0]?.consecutivo) + 1;
+  if (sequence.length !== 1 || sequence[0].consecutivo == null || !Number.isSafeInteger(id) || id <= 0) {
+    throw new BudgetError('Consecutivo de presupuesto inválido.');
+  }
+  await write(id);
+  await c.execute(`UPDATE sys_consecutivos SET consecutivo=? WHERE tipo='${type}'`, [id]);
+  return id;
+}
+
 @Injectable()
 export class ImpresosRepository {
   constructor(private readonly db: DbService) {}
+
+  withBudget<T>(id:number, work:(c:PoolConnection,row:RowDataPacket)=>Promise<T>) {
+    return this.db.transaction(async c => {
+      const [[row]] = await c.execute<RowDataPacket[]>('SELECT * FROM impresos WHERE imp_id=? FOR UPDATE',[id]);
+      if (!row || Number(row.imp_id)!==id) throw new BudgetError('Presupuesto no encontrado.');
+      return work(c,row);
+    });
+  }
 
   withDetails<T>(id: number, work: (c: PoolConnection,row: RowDataPacket) => Promise<T>) {
     return this.db.transaction(async c => {
@@ -65,7 +84,7 @@ export class ImpresosRepository {
     });
   }
 
-  async list(f: Filters) {
+  async list(f: Filters, checkLinks=false) {
     const pageSize = 10;
     const conditions: string[] = [];
     const params: (number | string)[] = [];
@@ -100,6 +119,7 @@ export class ImpresosRepository {
     const rows = await this.db.execute<RowDataPacket[]>(`SELECT im.imp_id id, im.imp_fecha fecha,
       im.pvcl_id_clie, im.est_id, im.num_impresiones, e.est_nombre estado, c.nombre cliente, p.nombre proveedor,
       ca.camp_nombre campana, CONCAT(u.usr_nombre,' ',u.usr_apellido) usuario,
+      ${checkLinks?`EXISTS(SELECT 1 FROM sys_oc_ppto oc WHERE oc.id_ppto=im.imp_id AND oc.modulo=${MODULE_ID}) linked,`:''}
       im.imp_numorden orden, im.imp_total total ${from}
       ORDER BY im.imp_id DESC LIMIT ${pageSize} OFFSET ${(f.page-1)*pageSize}`, params);
     const [count] = await this.db.execute<RowDataPacket[]>(`SELECT COUNT(*) total ${from}`, params);
@@ -171,19 +191,14 @@ export class ImpresosRepository {
   create(user: number, h: Header) {
     return this.db.transaction(async c => {
       await this.validate(c,h,true);
-      const [sequence] = await c.execute<RowDataPacket[]>(`SELECT consecutivo FROM sys_consecutivos WHERE tipo='presupuesto' FOR UPDATE`);
-      const id = Number(sequence[0]?.consecutivo) + 1;
-      if (sequence.length !== 1 || sequence[0].consecutivo == null || !Number.isSafeInteger(id) || id <= 0) {
-        throw new BudgetError('Consecutivo de presupuesto inválido.');
-      }
-      await c.execute(`INSERT INTO impresos (imp_id,imp_fecha,est_id,usr_id,usr_mod,pvcl_id_clie,pvcl_id_prov,
+      return numbered(c,'presupuesto',async id => {
+        await c.execute(`INSERT INTO impresos (imp_id,imp_fecha,est_id,usr_id,usr_mod,pvcl_id_clie,pvcl_id_prov,
         camp_id,pdcl_id,tpsv_id,contrato,imp_numorden,imp_numcotizacion,imp_observacion,
         imp_desc,imp_iva,imp_spa,imp_ivaspa,imp_valor,imp_total,num_impresiones)
         VALUES (?,CURDATE(),${ACTIVE},?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,${UNPRINTED})`, [id,user,user,...fields(h)]);
-      await c.execute(`INSERT INTO ordenes (doc_id,ord_fecha,usr_id,num_impresiones,ord_fechaimp,tpo_doc,pvcl_id_prov,ord_observacion)
+        await c.execute(`INSERT INTO ordenes (doc_id,ord_fecha,usr_id,num_impresiones,ord_fechaimp,tpo_doc,pvcl_id_prov,ord_observacion)
         VALUES (?,CURDATE(),?,${UNPRINTED},CURDATE(),?,?,?)`, [id,user,DOCUMENT,h.provider,h.orderNote]);
-      await c.execute(`UPDATE sys_consecutivos SET consecutivo=? WHERE tipo='presupuesto'`, [id]);
-      return id;
+      });
     });
   }
 

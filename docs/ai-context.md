@@ -63,7 +63,7 @@ Si un agente empieza a trabajar en Windows, debe leer este archivo ANTES de toca
 
 ## Estado actual del repo
 
-### Impresos (módulo 9) — etapa parcial T3
+### Impresos (módulo 9) — etapa parcial T4
 
 Listado, filtros y cabecera en `/medios/presupuestos/impreso/listar` y `/budgets/impresos`.
 La búsqueda automática (350 ms) y los estados presentes en `impresos` reinician la página.
@@ -84,8 +84,19 @@ Los detalles se guardan por separado, sin reemplazar cambios pendientes de la ca
 La asignación usa el importe elegido, no la cantidad por precio unitario. Solo se pueden
 asignar y revertir órdenes actuales de `sys_orden_costos`. Hasta `oc_old` inclusive,
 `ord_costos` y `det_ordcostos` son de solo consulta. Revisar el límite y `credit_exclusions` antes de habilitar roles.
-Pruebas: `node --test tests/impresos/*.test.cjs`. Pendientes T4–T5: acciones de orden,
-anulación, duplicación, reemplazo, impresión y soportes.
+Aplicar manualmente `docs/sql/024_seed_impreso_budget_operations.sql` después de 023 y asignar por rol:
+
+| Acción | Efecto |
+|---|---|
+| `add-order` | Actualiza la referencia del cliente sin asignar costos. |
+| `anule` | Sin OC, consume `anulacion_ppto` y desvincula la preorden si corresponde. |
+| `anule` + `anule-with-cost` | Con OC, exige motivo y revierte los cargos propios sin consumir consecutivo de anulación. |
+| `view-anule` | Consulta fecha, consecutivo y observación. |
+| `duplicate` | Valida el crédito y copia sin vínculos de costo. |
+| `replace` | En estado 47, transfiere vínculos actuales sin volver a cobrar. |
+
+La API comprueba los vínculos bajo bloqueo. Las OC históricas no se transfieren ni se revierten.
+Pruebas: `node --test tests/impresos/*.test.cjs`. Pendientes T5: impresión y soportes.
 
 ### 2026-12-14 — Cambio de proveedor con detalle asociado a OC
 

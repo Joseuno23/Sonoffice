@@ -73,18 +73,54 @@ function mount(page, service) {
   };
 }
 
-function listing(actions = ['edit']) {
+function listing(actions = ['edit'],linked=false) {
   const requests = [];
   const page = mount('ImpresosBudgets', {
     async getImpresosBudgets(query) {
       requests.push(query);
       return { success: true, data: {
-        rows: [{ ...fixture.listing, actions }], total: 21, pageSize: 10, page: Number(query.page),
+        rows: [{ ...fixture.listing, actions, linked }], total: 21, pageSize: 10, page: Number(query.page),
         moduleActions: [], statuses: [{ id: 7, label: 'Histórico' }],
       } };
     },
   });
   return { page, requests };
+}
+
+for (const [action,label] of Object.entries({'add-order':'Agregar orden',anule:'Anular',duplicate:'Duplicar',replace:'Reemplazar','view-anule':'Ver anulación'})) {
+  test('operation menu and feedback: '+action,async()=>{
+    const {page}=listing([action],true);
+    const sent=[];
+    api.impresosOperation=async (...args)=>{
+      sent.push(args);
+      return {success:true,message:'OK',data:{id:42,note:'Nota'}};
+    };
+    await page.render();
+    await page.render();
+    page.find(n=>n.props.title==='Acciones').onClick({currentTarget:{getBoundingClientRect:()=>({right:320,bottom:100})}});
+    await page.render();
+    assert.ok(!page.button('Editar'));
+    page.button(label).onClick();
+    await page.render();
+    const dialog=()=>page.all('ConfirmDialog')[0];
+    if (action==='view-anule') {
+      await page.render();
+      assert.ok(JSON.stringify(dialog().description).includes('Nota'));
+    }
+    else {
+      if (action==='anule') {
+        await dialog().onConfirm();
+        await page.render();
+        assert.equal(sent.length,0);
+        dialog().description.props.children.flat().find(n=>n?.type==='textarea').props.onChange({target:{value:'Error'}});
+        await page.render();
+      }
+      await dialog().onConfirm();
+      await page.render();
+      assert.match(page.all('ToastMessage')[0].message,/OK/);
+    }
+    assert.deepEqual(sent,[[42,action,action==='anule'?{reason:'Error'}:action==='add-order'?{order:'ABC'}:{}]]);
+  });
 }
 
 test('assignment confirmation replaces the editor, restores a cancelled draft and submits once',async()=>{
