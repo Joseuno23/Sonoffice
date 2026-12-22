@@ -1,4 +1,6 @@
-import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, Post, Put, Query, Res, StreamableFile, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { Response } from 'express';
 import { AuthGuard } from '../../auth/auth.guard';
 import { AuthUser, RequestUser } from '../../auth/auth-user.decorator';
 import { ImpresosService } from './impresos.service';
@@ -7,6 +9,27 @@ import { ImpresosService } from './impresos.service';
 @UseGuards(AuthGuard)
 export class ImpresosController {
   constructor(private readonly service: ImpresosService) {}
+
+  @Get(':id/document/:action')
+  document(@AuthUser() user: RequestUser, @Param('id') id: string, @Param('action') action: 'print'|'print-order'|'support') {
+    return this.service.document(user,id,action);
+  }
+
+  @Post(':id/document/:action')
+  @UseInterceptors(FileInterceptor('files', { limits: { fileSize: 10 * 1024 * 1024, files: 1 } }))
+  async upload(@AuthUser() user: RequestUser, @Param('id') id: string,
+    @Param('action') action: 'support-upload', @UploadedFile() file?: {originalname:string;mimetype:string;buffer:Buffer}) {
+    return this.service.document(user,id,action,file && {originalname:file.originalname,mimetype:file.mimetype,buffer:file.buffer});
+  }
+
+  @Get(':id/document/:action/:filename')
+  async download(@AuthUser() user: RequestUser, @Param('id') id: string, @Param('action') action: 'support-download',
+    @Param('filename') filename: string, @Res({passthrough:true}) response: Response) {
+    const result = await this.service.document(user,id,action,filename);
+    if (!result.success || !Buffer.isBuffer(result.data)) throw new NotFoundException(result.message);
+    response.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(filename)}"`);
+    return new StreamableFile(result.data);
+  }
 
   @Post(':id/operations/:action')
   operation(@AuthUser() user: RequestUser, @Param('id') id: string, @Param('action') action: string,
