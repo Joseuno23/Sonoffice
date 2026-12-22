@@ -5,6 +5,8 @@ import { FinancialTaxParametersService } from '../../financial-parameters/financ
 import { BudgetError, editable, Header, ImpresosRepository } from './impresos.repository';
 import { detailMessages, processDetails } from './details';
 import { available, messages, operate } from './operations';
+import { printDocument } from './print';
+import { SupportRequest, Upload } from './support';
 
 const menus = ['media.budgets.impreso.list','media.budgets.impreso'];
 type Input = Record<string,unknown>;
@@ -67,7 +69,7 @@ export class ImpresosService {
       const result = await this.repo.list({start,end,search:text(query.search).trim(),page:id(query.page ?? 1),
         status:query.status ? id(query.status, true) : undefined,
         id:query.id ? id(query.id) : undefined, provider:query.provider ? id(query.provider) : undefined},actions.has('anule'));
-      const scope = ['edit',...Object.keys(messages)].some(key=>actions.has(key)) ? await this.repo.scope(user.roleId) : null;
+      const scope = ['edit','print','print-order','support',...Object.keys(messages)].some(key=>actions.has(key)) ? await this.repo.scope(user.roleId) : null;
       const rows = result.rows.map(row => {
         const {pvcl_id_clie,linked,...fields} = row;
         const allowed = scope !== null && clientAllowed(scope,Number(pvcl_id_clie))
@@ -76,6 +78,26 @@ export class ImpresosService {
       });
       return {...result, rows, moduleActions:[...actions]};
     });
+  }
+
+  document(user:RequestUser,budget:string,action:'print'|'print-order'|'support'|'support-upload'|'support-download',input?:Upload|string) {
+    return this.run(user,action,async actions=>{
+      const key = id(budget);
+      const scope = await this.repo.scope(user.roleId);
+      const support = new SupportRequest();
+      try {
+        return await this.repo.withBudget<unknown>(key,async (connection,row)=>{
+          checkClient(scope,Number(row.pvcl_id_clie));
+          const cancelled = Number(row.est_id)===9999;
+          if (cancelled && !actions.has('view-anule')) throw new BudgetError('Acceso denegado.');
+          if (action==='print' || action==='print-order') return printDocument(connection,row,id(user.userId),action==='print-order');
+          return support.process(connection,key,action,input,actions,cancelled);
+        });
+      } catch (error) {
+        await support.rollback();
+        throw error;
+      }
+    },action==='support-upload'?'Soporte registrado.':action.startsWith('print')?'Impresión registrada.':'Soporte consultado.');
   }
 
   operation(user:RequestUser,budget:string,action:string,input:Input) {

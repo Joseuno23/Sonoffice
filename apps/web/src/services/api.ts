@@ -94,6 +94,10 @@ export const api = {
     req(`/budgets/impresos/options/${encodeURIComponent(client)}?action=${editing ? 'edit' : 'create'}`),
   saveImpresosBudget: (id: string | undefined, body: object) =>
     req('/budgets/impresos' + (id ? '/' + encodeURIComponent(id) : ''), { method:id ? 'PUT' : 'POST', body:JSON.stringify(body) }),
+  getImpresosDocument: (id: string, action: 'print'|'print-order'|'support') => req(`/budgets/impresos/${encodeURIComponent(id)}/document/${action}`),
+  uploadImpresosSupport: (id: string, file: File) => { const data = new FormData(); data.append('files',file); return reqForm(`/budgets/impresos/${encodeURIComponent(id)}/document/support-upload`,data); },
+  downloadImpresosSupport: (id: string, filename: string) => reqBlob(`/budgets/impresos/${encodeURIComponent(id)}/document/support-download/${encodeURIComponent(filename)}`),
+  printImpresosBudget: (id: string, order: boolean) => req(`/budgets/impresos/${encodeURIComponent(id)}/document/${order?'print-order':'print'}`,{method:'POST'}),
   login: (email, password) => req('/auth/login', { method: 'POST', body: JSON.stringify({ username: email, password }) }),
   changeRequiredPassword: (payload) => req('/auth/change-required-password', { method: 'POST', body: JSON.stringify(payload) }),
   forgotPassword: (payload) => req('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }),

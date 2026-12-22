@@ -178,6 +178,21 @@ check('UpdatePrint increments counter without overwriting protected states', fun
     }
 });
 
+check('Support renders a scoped download and a single file picker', function () {
+    $id = 42;
+    $modulo = 9;
+    $adjuntos = [(object)['nombre'=>'proof.txt','ppto'=>$id,'modulo'=>$modulo,'fecha'=>'2026-01-01']];
+    ob_start();
+    include BASEPATH.'views/Managerbudget/Ppto/V_Adjuntos.php';
+    $adjuntos = ob_get_clean();
+    ob_start();
+    include BASEPATH.'views/Managerbudget/Ppto/V_Support.php';
+    $html = ob_get_clean();
+    has($html,'href="/Adjuntos/Support/9/42/proof.txt" download="proof.txt"');
+    has($html,'limit: 1');
+    has($html,'UpSupport(42,9)');
+});
+
 check('Support scopes attachments; UpSupport handles metadata and errors', function () {
     $r = new Request();
     $r->db->reads['sys_adjunto_ppto'] = [['nombre'=>'proof.pdf']];

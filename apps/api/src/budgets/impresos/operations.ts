@@ -18,12 +18,14 @@ export function available(row:Row, permissions:Set<string>, linked:boolean) {
   if (state===47) actions.push('replace');
   if (state===1 || state===5) actions.push('add-order');
   if ((editable(row) || state===5) && (!linked || permissions.has('anule-with-cost'))) actions.push('anule');
+  if (state!==9999 || permissions.has('view-anule')) actions.push('print','print-order');
+  if (state!==9999) actions.push('support');
   return actions.filter(action=>permissions.has(action));
 }
 
 const inconsistent = 'La asociación de costos no coincide. Actualiza la consulta.';
 
-async function writeOne(c:PoolConnection, sql:string, values:(string|number)[]) {
+export async function writeOne(c:PoolConnection, sql:string, values:(string|number)[]) {
   const [result] = await c.execute<ResultSetHeader>(sql,values);
   if (result.affectedRows!==1) throw new BudgetError('El registro cambió. Actualiza la consulta.');
   return result.insertId;

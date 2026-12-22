@@ -63,7 +63,7 @@ Si un agente empieza a trabajar en Windows, debe leer este archivo ANTES de toca
 
 ## Estado actual del repo
 
-### Impresos (módulo 9) — etapa parcial T4
+### Impresos (módulo 9) — etapa parcial T5
 
 Listado, filtros y cabecera en `/medios/presupuestos/impreso/listar` y `/budgets/impresos`.
 La búsqueda automática (350 ms) y los estados presentes en `impresos` reinician la página.
@@ -96,7 +96,7 @@ Aplicar manualmente `docs/sql/024_seed_impreso_budget_operations.sql` después d
 | `replace` | En estado 47, transfiere vínculos actuales sin volver a cobrar. |
 
 La API comprueba los vínculos bajo bloqueo. Las OC históricas no se transfieren ni se revierten.
-Pruebas: `node --test tests/impresos/*.test.cjs`. Pendientes T5: impresión y soportes.
+Pruebas: `node --test tests/impresos/*.test.cjs`. T5 agrega impresión, impresión de orden sin SPA/IVA SPA, contadores legacy y soportes descargables con lista Helpdesk para cargas nuevas. Aplicar manualmente `docs/sql/025_seed_impreso_budget_print_support_actions.sql` después de 024. Pendiente verificación con roles y almacenamiento reales; las cargas usan `EXTERNAL_PRODUCTION_SUPPORT_DIR` y conservan accesibles los archivos históricos.
 
 ### 2026-12-14 — Cambio de proveedor con detalle asociado a OC
 

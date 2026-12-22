@@ -18,6 +18,7 @@ type Row = {
 };
 const labels:Record<string,string> = {
   edit:'Editar','add-order':'Agregar orden',duplicate:'Duplicar',replace:'Reemplazar',anule:'Anular','view-anule':'Ver anulación',
+  print:'Imprimir','print-order':'Imprimir orden',support:'Soporte de pauta',
 };
 type Operation = {row:Row; action:string};
 type Cancellation = {date:string; number:number; note:string};
@@ -113,6 +114,8 @@ export default function ImpresosBudgets() {
   function select(row:Row,action:string) {
     setMenu(undefined);
     if (action==='edit') return navigate(`${base}/${row.id}/editar`);
+    if (action==='print' || action==='print-order') return navigate(`${base}/${row.id}/imprimir${action==='print-order'?'?orden=1':''}`);
+    if (action==='support') return navigate(`${base}/${row.id}/soportes`);
     setValue(action==='add-order'?row.orden || '':'');
     setWarning('');
     setInfo(undefined);

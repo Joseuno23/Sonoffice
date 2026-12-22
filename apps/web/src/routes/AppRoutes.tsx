@@ -40,6 +40,8 @@ import AvisosBudgetPrint from '../pages/AvisosBudgetPrint';
 import ClassifiedBudgets from '../pages/ClassifiedBudgets';
 import ImpresosBudgets from '../pages/ImpresosBudgets';
 import ImpresosBudgetForm from '../pages/ImpresosBudgetForm';
+import ImpresosBudgetPrint from '../pages/ImpresosBudgetPrint';
+import ImpresosBudgetSupport from '../pages/ImpresosBudgetSupport';
 import ClassifiedBudgetForm from '../pages/ClassifiedBudgetForm';
 import ClassifiedBudgetSupport from '../pages/ClassifiedBudgetSupport';
 import ClassifiedBudgetPrint from '../pages/ClassifiedBudgetPrint';
@@ -161,6 +163,8 @@ export default function AppRoutes() {
         <Route path="/medios/presupuestos/impreso/listar" element={<ImpresosBudgets />} />
         <Route path="/medios/presupuestos/impreso/nuevo" element={<ImpresosBudgetForm />} />
         <Route path="/medios/presupuestos/impreso/:id/editar" element={<ImpresosBudgetForm />} />
+        <Route path="/medios/presupuestos/impreso/:id/imprimir" element={<ImpresosBudgetPrint />} />
+        <Route path="/medios/presupuestos/impreso/:id/soportes" element={<ImpresosBudgetSupport />} />
         <Route path="/medios/presupuestos/clasificado/nuevo" element={<ClassifiedBudgetForm />} />
         <Route path="/medios/presupuestos/clasificado/:id/editar" element={<ClassifiedBudgetForm />} />
         <Route path="/medios/presupuestos/clasificado/:id/soporte-pauta" element={<ClassifiedBudgetSupport />} />
