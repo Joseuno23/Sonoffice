@@ -2,6 +2,7 @@
 const BASE = '/api';
 const ASSET_ORIGIN = import.meta.env.DEV ? 'http://localhost:3001' : '';
 const UNAUTHORIZED_EVENT = 'sonoffice:unauthorized';
+type AvisosCostOrderPayload = { orderId: number; orderDetailId: number; assigned: number; titulo: string; unidad: number; pagina: number; tinta: number; numColumnas: number; numCentimetros: number; tamano: string; pageEnabled: boolean; posicion: string; tipo: string; tarifa: number; valor: number; numAvisos: number; fechaInsercion?: string; tarifaAviso?: number | null; numDias?: number | null; detalle?: string; idCopy?: number | null };
 
 export class ApiError extends Error {
   status: number;
@@ -84,6 +85,20 @@ async function reqBlob(path, options: any = {}) {
 }
 
 export const api = {
+  getImpresosBudgets: (filters: Record<string,string>) => req('/budgets/impresos?' + new URLSearchParams(filters)),
+  impresosOperation: (id:number,action:string,body:object) =>
+    req(`/budgets/impresos/${id}/operations/${encodeURIComponent(action)}`,{method:'POST',body:JSON.stringify(body)}),
+  getImpresosForm: (id?: string) => req('/budgets/impresos/' + (id ? encodeURIComponent(id) : 'new')),
+  impresosDetails: (id:string,action:string,body:object={}) =>
+    req(`/budgets/impresos/${encodeURIComponent(id)}/details/${encodeURIComponent(action)}`,{method:'POST',body:JSON.stringify(body)}),
+  getImpresosOptions: (client: string, editing: boolean) =>
+    req(`/budgets/impresos/options/${encodeURIComponent(client)}?action=${editing ? 'edit' : 'create'}`),
+  saveImpresosBudget: (id: string | undefined, body: object) =>
+    req('/budgets/impresos' + (id ? '/' + encodeURIComponent(id) : ''), { method:id ? 'PUT' : 'POST', body:JSON.stringify(body) }),
+  getImpresosDocument: (id: string, action: 'print'|'print-order'|'support') => req(`/budgets/impresos/${encodeURIComponent(id)}/document/${action}`),
+  uploadImpresosSupport: (id: string, file: File) => { const data = new FormData(); data.append('files',file); return reqForm(`/budgets/impresos/${encodeURIComponent(id)}/document/support-upload`,data); },
+  downloadImpresosSupport: (id: string, filename: string) => reqBlob(`/budgets/impresos/${encodeURIComponent(id)}/document/support-download/${encodeURIComponent(filename)}`),
+  printImpresosBudget: (id: string, order: boolean) => req(`/budgets/impresos/${encodeURIComponent(id)}/document/${order?'print-order':'print'}`,{method:'POST'}),
   login: (email, password) => req('/auth/login', { method: 'POST', body: JSON.stringify({ username: email, password }) }),
   changeRequiredPassword: (payload) => req('/auth/change-required-password', { method: 'POST', body: JSON.stringify(payload) }),
   forgotPassword: (payload) => req('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }),
@@ -281,7 +296,7 @@ export const api = {
   updateAvisosBudgetDetail: (id, detailId, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'PUT', body: JSON.stringify(payload) }),
   deleteAvisosBudgetDetail: (id, detailId) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'DELETE' }),
   getAvisosBudgetCostOrderDetails: (id, orderId) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details?orderId=' + encodeURIComponent(orderId || '')),
-  addAvisosBudgetCostOrderDetail: (id, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details', { method: 'POST', body: JSON.stringify(payload) }),
+  addAvisosBudgetCostOrderDetail: (id, payload: AvisosCostOrderPayload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details', { method: 'POST', body: JSON.stringify(payload) }),
   printAvisosBudget: (id, options: { order?: boolean } = {}) => req('/budgets/avisos/' + encodeURIComponent(id) + '/print' + (options.order ? '?orden=1' : ''), { method: 'POST' }),
   anuleAvisosBudget: (id, observacion) => req('/budgets/avisos/' + encodeURIComponent(id) + '/anule', { method: 'POST', body: JSON.stringify({ observacion }) }),
   duplicateAvisosBudget: (id) => req('/budgets/avisos/' + encodeURIComponent(id) + '/duplicate', { method: 'POST' }),

@@ -50,6 +50,14 @@ Si un agente empieza a trabajar en Windows, debe leer este archivo ANTES de toca
   permisos/datos base, etc.) y esos SQL deben agregarse al comando de aplicación
   de seeds correspondiente para que, después del deploy en VM, las novedades de
   base de datos puedan aplicarse de forma segura e idempotente.
+- `scripts/deploy-vm-remote.sh` aplica los seeds de los seis presupuestos con
+  `npm run db:apply-media-budget-seeds -- --budget-modules-only` (SQL 012–014 y
+  017–021), antes de los seeds de Impresos 022–025. El runner multimedia conserva
+  su comportamiento completo por defecto (012–021); la opción omite 015/016,
+  que corresponden a Órdenes de gastos y sus reportes y requieren una decisión
+  de despliegue aparte. El SQL 018 crea una tabla: MariaDB/MySQL puede confirmar
+  implícitamente la transacción al ejecutar DDL, por lo que el lote no garantiza
+  rollback atómico si un SQL posterior falla.
 
 ## Flujo multi-equipo
 
@@ -63,6 +71,45 @@ Si un agente empieza a trabajar en Windows, debe leer este archivo ANTES de toca
 
 ## Estado actual del repo
 
+### Impresos (módulo 9) — etapa parcial T5
+
+Listado, filtros y cabecera en `/medios/presupuestos/impreso/listar` y `/budgets/impresos`. El número del presupuesto en la tabla abre su formulario de edición, igual que en Avisos.
+La búsqueda automática (350 ms) y los estados presentes en `impresos` reinician la página.
+El servidor aplica ambos filtros antes del conteo y la paginación. El listado es global;
+el menú contextual solo ofrece edición si el rol, el equipo y el presupuesto lo permiten.
+En Valores se pueden modificar descuento, IVA y SPA. El IVA sobre SPA es de solo lectura:
+el alta usa la configuración y la edición conserva la tasa histórica bajo bloqueo.
+Si se envía una tasa distinta, el servidor responde «El IVA sobre SPA es de solo lectura.»
+Aplicar manualmente `docs/sql/022_seed_impreso_budget_actions.sql` después de 012 y 018.
+Administrar el menú Impreso > Listar y `impresos-budgets.create` / `edit` en Roles/Permisos.
+El alcance `impresos` separa el cliente con SPA especial del cliente restringido por equipo.
+El alta bloquea el consecutivo `presupuesto` y crea la orden. La edición exige estado activo
+sin impresiones y recalcula desde `det_impresos`; el cambio de proveedor se bloquea con OC.
+Aplicar manualmente `docs/sql/023_seed_impreso_budget_detail_actions.sql` después de 022.
+En edición se requieren `edit` y `detail-list`; habilitar por rol `detail-add`, `detail-edit`,
+`detail-delete`, `cost-search`, `cost-assign` (requiere consulta) y `cost-reverse` según corresponda.
+Los detalles se guardan por separado, sin reemplazar cambios pendientes de la cabecera. «Agregar desde orden de costo» desplaza suavemente hasta un panel con búsqueda de OC, formulario de detalle de Impresos y tabla de líneas disponibles con monto editable y acción Agregar. Cada asignación valida los campos obligatorios de Pieza, Concepto, Cantidad, Tintas, Unidad y Valor antes de persistir; sus etiquetas muestran asterisco rojo. Conserva los demás campos del formulario y usa la descripción bloqueada de la línea OC como Observación. La búsqueda y asignación excluyen/rechazan vínculos activos de otros módulos y conservan saldo y permisos.
+Desde la lista, los presupuestos no editables también abren en modo «Ver»: cabecera y detalles visibles, controles y acciones de escritura deshabilitados/ocultos. El API conserva validación de alcance y requiere `view-anule` para presupuestos anulados; toda escritura sigue limitada a presupuestos editables.
+La asignación usa el importe elegido, no la cantidad por precio unitario. Solo se pueden
+asignar y revertir órdenes actuales de `sys_orden_costos`. Hasta `oc_old` inclusive,
+`ord_costos` y `det_ordcostos` son de solo consulta. La validación del límite de
+crédito no forma parte de esta migración y queda pendiente de revisión futura.
+Aplicar manualmente `docs/sql/024_seed_impreso_budget_operations.sql` después de 023 y asignar por rol:
+
+| Acción | Efecto |
+|---|---|
+| `add-order` | Actualiza la referencia del cliente sin asignar costos. |
+| `anule` | Sin OC, consume `anulacion_ppto` y desvincula la preorden si corresponde. |
+| `anule` + `anule-with-cost` | Con OC, exige motivo y revierte los cargos propios sin consumir consecutivo de anulación. |
+| `view-anule` | Consulta fecha, consecutivo y observación. |
+| `duplicate` | Copia sin vínculos de costo y sin validar el límite de crédito. |
+| `replace` | En estado 47, transfiere vínculos actuales sin volver a cobrar. |
+
+La API comprueba los vínculos bajo bloqueo. Las OC históricas no se transfieren ni se revierten.
+Agregar y editar detalles validan que el cliente siga activo, pero no calculan ni
+rechazan por saldo o límite de crédito.
+Pruebas: `node --test tests/impresos/*.test.cjs`. T5 agrega impresión, impresión de orden sin SPA/IVA SPA, contadores legacy y soportes descargables con lista Helpdesk para cargas nuevas. Como en los demás presupuestos, CRUD de detalles usa «Editar», operaciones de costo usan «Add Orden» y consulta/carga/descarga usan «Soporte»; las acciones secundarias no aparecen como permisos separados. `scripts/deploy-vm-remote.sh` ejecuta `npm run db:apply-impresos-budget-seeds` antes de reiniciar la API; el comando aplica 022–025 en orden, dentro de una transacción y detiene el despliegue ante error. Para aplicación manual: `npm run db:apply-impresos-budget-seeds`. Pendiente verificación con roles y almacenamiento reales; las cargas usan `EXTERNAL_PRODUCTION_SUPPORT_DIR` y conservan accesibles los archivos históricos.
+
 ### 2026-12-14 — Cambio de proveedor con detalle asociado a OC
 
 Los módulos migrados Avisos (módulo 1), Clasificados (módulo 2), Revista
@@ -73,6 +120,63 @@ proveedor porque el presupuesto tiene un detalle asociado a una orden de costo.`
 La validación se ejecuta dentro de la misma transacción antes de actualizar la
 cabecera y la orden; sin asociación se conservan las actualizaciones existentes.
 Producción Interna no participa porque no tiene proveedor editable.
+
+### 2026-12-28 — Campos requeridos al asociar una OC
+
+La asociación desde OC conserva campos y defaults propios de cada módulo. Los
+modales buscan primero la OC, permiten
+seleccionar un detalle disponible y luego muestran el formulario completo de
+detalle, con asteriscos rojos en campos requeridos y feedback de validación
+dentro del modal. Avisos conserva fechas/descripción en la persistencia; calcula
+por columnas y centímetros o por tarifa directa con tamaño, y mantiene el monto
+asignado en `valor_asignado_oc`. Clasificados conserva controles opcionales de
+logos, detalle y fechas, además de valor/total calculados. Revista incluye Tipo,
+Fecha Inserción con selector múltiple, Detalle y Valor/Total calculados; su
+payload conserva estos campos mientras mantiene el monto asignado como total OC.
+En el modal OC, Fecha Inserción y Detalle ocupan todo el ancho del formulario,
+igual que en el alta manual.
+Impresos presenta búsqueda, selección del detalle OC y luego el formulario normal
+completo dentro de un modal, como Avisos, Clasificados y Revista. «Agregar
+detalle» valida y ejecuta la asociación directamente; no requiere una segunda
+confirmación. El modal se cierra después de una asignación exitosa.
+«Agregar orden» desde el listado precarga `imp_numorden` y permite guardar el
+valor tal como se escribió, incluido dejarlo vacío, igual que el flujo legacy.
+El campo del diálogo usa la misma altura, borde, radio, tipografía y ancho de
+los controles de formulario migrados.
+El imprimible de Impresos conserva su información propia, pero comparte la
+estructura visual de encabezado empresarial, metadatos, observaciones, totales,
+nota y firmas de los demás presupuestos; solo la presentación de los campos del
+detalle se adapta a Impresos. Las acciones «Imprimir» e «Imprimir orden» abren
+el imprimible en una pestaña nueva fuera de `AppShell`, sin navegación ni menús
+de la aplicación, y disparan la impresión automáticamente. El encabezado de
+Impresos replica el de Avisos; valores largos se permiten en dos líneas y se
+truncan con puntos suspensivos. El número del presupuesto se toma de `data.id`
+del documento imprimible, no de `header.id`; el título de presupuesto usa 18px.
+La pantalla de Soporte de Pauta de Impresos usa el mismo diseño de dos tarjetas,
+estado vacío, tabla de archivos, validación de carga y acciones accesibles que
+Avisos y Clasificados.
+Los detalles vinculados a OC muestran un icono de reversión, siguiendo el patrón
+de Impresos, solo cuando el presupuesto es editable. Su etiqueta accesible dice
+«Revertir OC»; la confirmación aclara que se elimina el detalle y se libera el
+valor cobrado. La acción usa los endpoints de eliminación existentes,
+que revierten el vínculo/cargo con las validaciones de permiso y transacción ya
+implementadas. La tarjeta de detalles y Observaciones ocupan el ancho disponible
+en los tres formularios; Información general y Valores conservan su distribución
+de escritorio, con apilamiento responsive. En Clasificados y Revista, «Agregar
+desde orden de costo» está en la cabecera junto a las demás acciones, igual que
+en Avisos. Después de agregar correctamente un detalle desde OC, el modal se
+cierra automáticamente y el feedback positivo queda visible en el formulario.
+Los tres módulos conservan
+validaciones de saldo, pertenencia y vínculo. Pruebas
+enfocadas: `tests/avisos/cost-order.test.cjs`,
+`tests/clasificados/cost-order-details.test.cjs` y
+`tests/revista/oc-required-fields.test.cjs`; suite Node actual 99/99 y API/Web
+typecheck pasan. El verificador independiente marcó S1 como no cumplida porque
+no hay fixture/comando autorizado para probar con DB real saldo, ownership y
+rollback; el código y las pruebas deterministas no demuestran esa ejecución. Se
+requiere decidir entre proporcionar/autorizar un fixture aislado o aceptar la
+evidencia de código y pruebas sin prueba DB. Errores de OC incompatible/no disponible se traducen a
+mensajes claros en español, sin exponer códigos internos.
 
 ### 2026-12-14 — Línea gráfica de impresión Revista
 
@@ -901,6 +1005,9 @@ antes de liberar detalles OC y delegar el cambio de estado a `UpdateStatusPpto`.
 El permiso `view-anule` es únicamente de consulta. Un presupuesto anulado puede
 consultarse, listar su soporte y descargar archivos con ese permiso, pero
 `POST /support` rechaza la carga aunque el rol también tenga `view-anule`.
+En Clasificados y Revista, la descarga directa de soporte de presupuestos anulados
+también exige `view-anule` antes de consultar la lista de adjuntos o resolver el
+archivo en disco; tener `support` por sí solo no habilita esa descarga.
 
 La impresión visual aún no se implementa. `GET /print-data?orden=1` puede
 devolver datos de consulta para un anulado autorizado, pero `POST /print?orden=1`

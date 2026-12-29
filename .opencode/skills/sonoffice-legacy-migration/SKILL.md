@@ -26,7 +26,10 @@ Usa este skill en cualquier migración o cambio funcional de módulos Sonoffice,
 - Evita textos explicativos en pantallas; usa solo etiquetas claras, mensajes de validación, disclaimers o alertas necesarias.
 - Mantén diseño, tablas, botones, filtros, modales y estructura visual consistentes con los módulos ya migrados.
 - Si creamos tablas nuevas, o alguna modificacion en base de datos, creacion de registros claves crea un archivo en /docs/sql con el script SQL idempotente para yo ejecutarlo manualmente.
-
+- cada accion debe tener feedback visual en frontend, mensaje de validación. No dejes acciones sin feedback.
+- antes de migrar un modulo desde legacy crea test unitarios para el modulo legacy en todas sus acciones (crear, actualizar, eliminar, agregar detalle oitems y cualquier otra accion que tenga el modulo que se este migrando), para poder comparar el comportamiento del modulo legacy con el modulo nuevo migrado.
+- cada acción que se raliza por ejemplo crear, actualizar, eliminar, agregar detalle o items y cualquier otra acción que tenga el modulo que se este migrando debe tener un test unitario para poder comparar el comportamiento del modulo legacy con el modulo nuevo migrado y ademas tener feedback visual en frontend, mensaje de validación. No dejes acciones sin feedback.
+- debes respetar la linea grafica y funcional de los modulos ya migrados, no debes cambiar la linea grafica y funcional de los modulos ya migrados, si el modulo que se esta migrando tiene una linea grafica y funcional diferente a los modulos ya migrados debes preguntar al usuario si desea mantener la linea grafica y funcional del modulo legacy o si desea cambiarla para que sea consistente con los modulos ya migrados.
 ## Decision Gates
 
 | Situación | Acción |

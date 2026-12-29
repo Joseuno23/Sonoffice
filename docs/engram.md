@@ -1,5 +1,29 @@
 # Engram Portable Memory Snapshot
 
+### 2026-12-29 — Seeds de presupuestos migrados en despliegue VM
+
+`npm run deploy:vm` termina ejecutando `scripts/deploy-vm-remote.sh`. Ese flujo aplica
+los seeds de los seis presupuestos con `npm run db:apply-media-budget-seeds --
+--budget-modules-only` (012–014 y 017–021), antes de los seeds de Impresos 022–025.
+El runner multimedia sin esa opción conserva 012–021, incluyendo Órdenes de gastos
+015 y reportes 016. El SQL 018 usa DDL que puede confirmar implícitamente la
+transacción en MariaDB/MySQL; el rollback del runner no garantiza atomicidad total.
+
+### Impresos T4 — operaciones
+
+Aplicar 024 después de 023. Para anular con OC, el rol autenticado necesita `anule`
+y `anule-with-cost`, además del motivo obligatorio. Esta regla sustituye el conteo
+de cuentas del sistema anterior. Sin OC se conserva el consecutivo y el flujo de preorden.
+Duplicar excluye las asociaciones; reemplazar transfiere las actuales sin modificar saldos.
+La referencia del cliente es independiente de las OC. Quedan pendientes impresión y soportes.
+
+### Impresos T3 — costos y detalles
+
+Las órdenes históricas son de solo consulta por decisión del usuario. El límite inclusivo
+`oc_old` procede de `OC_OLD`. El SQL manual 023 agrega los parámetros y siete acciones sin
+otorgar permisos. La reversión valida presupuesto, módulo, detalle, orden y partida bajo bloqueo.
+El saldo se calcula con las asignaciones sin nota de crédito, según `VS_Model::getvaluesOC`.
+
 ### 2026-12-14 — Cambio de proveedor bloqueado por asociación de OC
 
 **What**: Los updates de Avisos, Clasificados, Revista y Producción Externa
