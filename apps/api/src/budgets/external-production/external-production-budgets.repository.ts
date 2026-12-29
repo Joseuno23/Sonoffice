@@ -177,11 +177,15 @@ export class ExternalProductionBudgetsRepository {
     });
   }
 
-  async update(id: number, userId: number, payload: any): Promise<'ok' | 'not-found' | 'not-active'> {
+  async update(id: number, userId: number, payload: any): Promise<'ok' | 'not-found' | 'not-active' | 'provider-cost-order-linked'> {
     return this.db.transaction(async (connection) => {
-      const [rows] = await connection.execute<(RowDataPacket & { id: number; state: number })[]>(`SELECT psex_id AS id, psex_estado AS state FROM presup_prode WHERE psex_id = ? FOR UPDATE`, [id]);
+      const [rows] = await connection.execute<(RowDataPacket & { id: number; state: number; provider: number })[]>(`SELECT psex_id AS id, psex_estado AS state, pvcl_id_prov AS provider FROM presup_prode WHERE psex_id = ? FOR UPDATE`, [id]);
       if (!rows[0]) return 'not-found';
       if (Number(rows[0].state) !== this.active) return 'not-active';
+      if (Number(rows[0].provider) !== Number(payload.idProveedor)) {
+        const [links] = await connection.execute<RowDataPacket[]>(`SELECT id_orden FROM sys_oc_ppto WHERE id_ppto = ? AND modulo = ? FOR UPDATE`, [id, this.type]);
+        if (links.length) return 'provider-cost-order-linked';
+      }
       await connection.execute<ResultSetHeader>(`UPDATE presup_prode SET usr_id_mod = ?, pvcl_id_clie = ?, pvcl_id_prov = ?, camp_id = ?, pdcl_id = ?, tpsv_id = ?, contrato = ?, psex_numorden = ?, psex_formapago = ?, psex_numcotizacion = ?, psex_observacion = ?, psex_desc = ?, psex_iva = ?, psex_spa = ?, psex_ivaspa = ? WHERE psex_id = ?`, [userId, payload.idCliente, payload.idProveedor, payload.idCampana, payload.idProducto, payload.idServicio, payload.contrato, payload.ordenCliente, payload.formaPago, payload.cotizacion, payload.observacion, payload.descuento, payload.iva, payload.spa, payload.ivaSpa, id]);
       const [orderUpdate] = await connection.execute<ResultSetHeader>(`UPDATE ordenes SET pvcl_id_prov = ?, ord_observacion = ? WHERE doc_id = ? AND tpo_doc = ?`, [payload.idProveedor, payload.ordenObservacion, id, this.tpoDoc]);
       if (orderUpdate.affectedRows === 0) await connection.execute<ResultSetHeader>(`INSERT INTO ordenes (doc_id, ord_fecha, usr_id, num_impresiones, ord_fechaimp, tpo_doc, pvcl_id_prov, ord_observacion) VALUES (?, CURDATE(), ?, -1, CURDATE(), ?, ?, ?)`, [id, userId, this.tpoDoc, payload.idProveedor, payload.ordenObservacion]);

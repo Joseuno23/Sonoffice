@@ -20,6 +20,10 @@ import { DbModule } from './db/db.module';
 import { ExternalProductionBudgetsModule } from './budgets/external-production/external-production-budgets.module';
 import { InternalProductionBudgetsModule } from './budgets/internal-production/internal-production-budgets.module';
 import { ExpenseOrdersModule } from './expense-orders/expense-orders.module';
+import { AvisosBudgetsModule } from './budgets/avisos/avisos-budgets.module';
+import { ClasificadosBudgetsModule } from './budgets/clasificados/clasificados-budgets.module';
+import { ImpresosModule } from './budgets/impresos/impresos.module';
+import { RevistaBudgetsModule } from './budgets/revista/revista-budgets.module';
 
 @Module({
   imports: [
@@ -43,6 +47,10 @@ import { ExpenseOrdersModule } from './expense-orders/expense-orders.module';
     ExternalProductionBudgetsModule,
     InternalProductionBudgetsModule,
     ExpenseOrdersModule,
+    AvisosBudgetsModule,
+    ClasificadosBudgetsModule,
+    ImpresosModule,
+    RevistaBudgetsModule,
   ],
   controllers: [HealthController],
 })

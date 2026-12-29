@@ -1,0 +1,3 @@
+-- Copia versionada para replicación manual entre ambientes.
+-- Fuente ejecutable canónica: ../../database/sql/017_seed_avisos_budget_menu_actions.sql
+-- Ejecutar la fuente desde la raíz del repositorio; es idempotente y no modifica Erp.

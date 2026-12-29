@@ -2,6 +2,7 @@
 const BASE = '/api';
 const ASSET_ORIGIN = import.meta.env.DEV ? 'http://localhost:3001' : '';
 const UNAUTHORIZED_EVENT = 'sonoffice:unauthorized';
+type AvisosCostOrderPayload = { orderId: number; orderDetailId: number; assigned: number; titulo: string; unidad: number; pagina: number; tinta: number; numColumnas: number; numCentimetros: number; tamano: string; pageEnabled: boolean; posicion: string; tipo: string; tarifa: number; valor: number; numAvisos: number; fechaInsercion?: string; tarifaAviso?: number | null; numDias?: number | null; detalle?: string; idCopy?: number | null };
 
 export class ApiError extends Error {
   status: number;
@@ -50,6 +51,7 @@ async function req(path, options: any = {}) {
 
   const res = await fetch(BASE + path, {
     ...options,
+    cache: options.cache ?? 'no-store',
     headers,
   });
   if (res.status === 401) handleUnauthorized();
@@ -83,6 +85,20 @@ async function reqBlob(path, options: any = {}) {
 }
 
 export const api = {
+  getImpresosBudgets: (filters: Record<string,string>) => req('/budgets/impresos?' + new URLSearchParams(filters)),
+  impresosOperation: (id:number,action:string,body:object) =>
+    req(`/budgets/impresos/${id}/operations/${encodeURIComponent(action)}`,{method:'POST',body:JSON.stringify(body)}),
+  getImpresosForm: (id?: string) => req('/budgets/impresos/' + (id ? encodeURIComponent(id) : 'new')),
+  impresosDetails: (id:string,action:string,body:object={}) =>
+    req(`/budgets/impresos/${encodeURIComponent(id)}/details/${encodeURIComponent(action)}`,{method:'POST',body:JSON.stringify(body)}),
+  getImpresosOptions: (client: string, editing: boolean) =>
+    req(`/budgets/impresos/options/${encodeURIComponent(client)}?action=${editing ? 'edit' : 'create'}`),
+  saveImpresosBudget: (id: string | undefined, body: object) =>
+    req('/budgets/impresos' + (id ? '/' + encodeURIComponent(id) : ''), { method:id ? 'PUT' : 'POST', body:JSON.stringify(body) }),
+  getImpresosDocument: (id: string, action: 'print'|'print-order'|'support') => req(`/budgets/impresos/${encodeURIComponent(id)}/document/${action}`),
+  uploadImpresosSupport: (id: string, file: File) => { const data = new FormData(); data.append('files',file); return reqForm(`/budgets/impresos/${encodeURIComponent(id)}/document/support-upload`,data); },
+  downloadImpresosSupport: (id: string, filename: string) => reqBlob(`/budgets/impresos/${encodeURIComponent(id)}/document/support-download/${encodeURIComponent(filename)}`),
+  printImpresosBudget: (id: string, order: boolean) => req(`/budgets/impresos/${encodeURIComponent(id)}/document/${order?'print-order':'print'}`,{method:'POST'}),
   login: (email, password) => req('/auth/login', { method: 'POST', body: JSON.stringify({ username: email, password }) }),
   changeRequiredPassword: (payload) => req('/auth/change-required-password', { method: 'POST', body: JSON.stringify(payload) }),
   forgotPassword: (payload) => req('/auth/forgot-password', { method: 'POST', body: JSON.stringify(payload) }),
@@ -267,6 +283,72 @@ export const api = {
     return req('/budgets/internal-production/options/' + encodeURIComponent(type) + (qs ? '?' + qs : ''));
   },
   getInternalProductionBudgetIncentives: () => Promise.resolve({ success: true, data: [], message: null }),
+  getAvisosBudgets: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '') as [string, string][]).toString();
+    return req('/budgets/avisos' + (qs ? '?' + qs : ''));
+  },
+  getAvisosBudgetStatuses: () => req('/budgets/avisos/statuses'),
+  getAvisosBudget: (id) => req('/budgets/avisos/' + encodeURIComponent(id)),
+  getAvisosBudgetPrintData: (id, options: { order?: boolean } = {}) => req('/budgets/avisos/' + encodeURIComponent(id) + '/print-data' + (options.order ? '?orden=1' : '')),
+  createAvisosBudget: (payload) => req('/budgets/avisos', { method: 'POST', body: JSON.stringify(payload) }),
+  updateAvisosBudget: (id, payload) => req('/budgets/avisos/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(payload) }),
+  addAvisosBudgetDetail: (id, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details', { method: 'POST', body: JSON.stringify(payload) }),
+  updateAvisosBudgetDetail: (id, detailId, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteAvisosBudgetDetail: (id, detailId) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'DELETE' }),
+  getAvisosBudgetCostOrderDetails: (id, orderId) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details?orderId=' + encodeURIComponent(orderId || '')),
+  addAvisosBudgetCostOrderDetail: (id, payload: AvisosCostOrderPayload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details', { method: 'POST', body: JSON.stringify(payload) }),
+  printAvisosBudget: (id, options: { order?: boolean } = {}) => req('/budgets/avisos/' + encodeURIComponent(id) + '/print' + (options.order ? '?orden=1' : ''), { method: 'POST' }),
+  anuleAvisosBudget: (id, observacion) => req('/budgets/avisos/' + encodeURIComponent(id) + '/anule', { method: 'POST', body: JSON.stringify({ observacion }) }),
+  duplicateAvisosBudget: (id) => req('/budgets/avisos/' + encodeURIComponent(id) + '/duplicate', { method: 'POST' }),
+  replaceAvisosBudget: (id) => req('/budgets/avisos/' + encodeURIComponent(id) + '/replace', { method: 'POST' }),
+  addAvisosBudgetOrder: (id, order) => req('/budgets/avisos/' + encodeURIComponent(id) + '/order', { method: 'POST', body: JSON.stringify({ order }) }),
+  getAvisosBudgetSupport: (id) => req('/budgets/avisos/' + encodeURIComponent(id) + '/support'),
+  uploadAvisosBudgetSupport: (id, file) => { const formData = new FormData(); formData.append('files', file); return reqForm('/budgets/avisos/' + encodeURIComponent(id) + '/support', formData); },
+  downloadAvisosBudgetSupport: (id, filename) => reqBlob('/budgets/avisos/' + encodeURIComponent(id) + '/support/' + encodeURIComponent(filename)),
+  getClassifiedBudgets: (params = {}) => { const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '') as [string, string][]).toString(); return req('/budgets/clasificados' + (qs ? '?' + qs : '')); },
+   getClassifiedBudgetStatuses: () => req('/budgets/clasificados/statuses'),
+   getClassifiedBudgetDefaults: () => req('/budgets/clasificados/defaults'),
+  getClassifiedBudget: (id) => req('/budgets/clasificados/' + encodeURIComponent(id)),
+  getClassifiedBudgetPrintData: (id, options: { order?: boolean } = {}) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/print-data' + (options.order ? '?orden=1' : '')),
+  createClassifiedBudget: (payload) => req('/budgets/clasificados', { method: 'POST', body: JSON.stringify(payload) }),
+  updateClassifiedBudget: (id, payload) => req('/budgets/clasificados/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(payload) }),
+  addClassifiedBudgetDetail: (id, payload) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/details', { method: 'POST', body: JSON.stringify(payload) }),
+  updateClassifiedBudgetDetail: (id, detailId, payload) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteClassifiedBudgetDetail: (id, detailId) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'DELETE' }),
+  getClassifiedBudgetCostOrderDetails: (id, orderId) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/cost-order-details?orderId=' + encodeURIComponent(orderId || '')),
+  addClassifiedBudgetCostOrderDetail: (id, payload) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/cost-order-details', { method: 'POST', body: JSON.stringify(payload) }),
+  printClassifiedBudget: (id, options: { order?: boolean } = {}) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/print' + (options.order ? '?orden=1' : ''), { method: 'POST' }),
+  anuleClassifiedBudget: (id, observacion) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/anule', { method: 'POST', body: JSON.stringify({ observacion }) }),
+  duplicateClassifiedBudget: (id) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/duplicate', { method: 'POST' }),
+  replaceClassifiedBudget: (id) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/replace', { method: 'POST' }),
+  addClassifiedBudgetOrder: (id, order) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/order', { method: 'POST', body: JSON.stringify({ order }) }),
+  getClassifiedBudgetSupport: (id) => req('/budgets/clasificados/' + encodeURIComponent(id) + '/support'),
+  uploadClassifiedBudgetSupport: (id, file) => { const formData = new FormData(); formData.append('files', file); return reqForm('/budgets/clasificados/' + encodeURIComponent(id) + '/support', formData); },
+  downloadClassifiedBudgetSupport: (id, filename) => reqBlob('/budgets/clasificados/' + encodeURIComponent(id) + '/support/' + encodeURIComponent(filename)),
+  getClassifiedBudgetOptions: (type, params = {}) => { const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '') as [string, string][]).toString(); return req('/budgets/clasificados/options/' + encodeURIComponent(type) + (qs ? '?' + qs : '')); },
+  getRevistaBudgets: (params = {}) => { const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '') as [string, string][]).toString(); return req('/budgets/revista' + (qs ? '?' + qs : '')); },
+  getRevistaBudgetStatuses: () => req('/budgets/revista/statuses'),
+  getRevistaBudget: (id) => req('/budgets/revista/' + encodeURIComponent(id)),
+  getRevistaBudgetPrintData: (id, options: { order?: boolean } = {}) => req('/budgets/revista/' + encodeURIComponent(id) + '/print-data' + (options.order ? '?orden=1' : '')),
+  createRevistaBudget: (payload) => req('/budgets/revista', { method: 'POST', body: JSON.stringify(payload) }),
+  updateRevistaBudget: (id, payload) => req('/budgets/revista/' + encodeURIComponent(id), { method: 'PUT', body: JSON.stringify(payload) }),
+  addRevistaBudgetDetail: (id, payload) => req('/budgets/revista/' + encodeURIComponent(id) + '/details', { method: 'POST', body: JSON.stringify(payload) }),
+  updateRevistaBudgetDetail: (id, detailId, payload) => req('/budgets/revista/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'PUT', body: JSON.stringify(payload) }),
+  deleteRevistaBudgetDetail: (id, detailId) => req('/budgets/revista/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'DELETE' }),
+  getRevistaBudgetCostOrderDetails: (id, orderId) => req('/budgets/revista/' + encodeURIComponent(id) + '/cost-order-details?orderId=' + encodeURIComponent(orderId || '')),
+  addRevistaBudgetCostOrderDetail: (id, payload) => req('/budgets/revista/' + encodeURIComponent(id) + '/cost-order-details', { method: 'POST', body: JSON.stringify(payload) }),
+  printRevistaBudget: (id, options: { order?: boolean } = {}) => req('/budgets/revista/' + encodeURIComponent(id) + '/print' + (options.order ? '?orden=1' : ''), { method: 'POST' }),
+  anuleRevistaBudget: (id, observacion) => req('/budgets/revista/' + encodeURIComponent(id) + '/anule', { method: 'POST', body: JSON.stringify({ observacion }) }),
+  duplicateRevistaBudget: (id) => req('/budgets/revista/' + encodeURIComponent(id) + '/duplicate', { method: 'POST' }),
+  replaceRevistaBudget: (id) => req('/budgets/revista/' + encodeURIComponent(id) + '/replace', { method: 'POST' }),
+  addRevistaBudgetOrder: (id, order) => req('/budgets/revista/' + encodeURIComponent(id) + '/order', { method: 'POST', body: JSON.stringify({ order }) }),
+  getRevistaBudgetSupport: (id) => req('/budgets/revista/' + encodeURIComponent(id) + '/support'),
+  uploadRevistaBudgetSupport: (id, file) => { const formData = new FormData(); formData.append('files', file); return reqForm('/budgets/revista/' + encodeURIComponent(id) + '/support', formData); },
+  downloadRevistaBudgetSupport: (id, filename) => reqBlob('/budgets/revista/' + encodeURIComponent(id) + '/support/' + encodeURIComponent(filename)),
+  getRevistaBudgetOptions: (type, params = {}) => { const value = (params as any).search ?? (params as any).value; return req('/budgets/revista/options/' + encodeURIComponent(type) + (value ? '?value=' + encodeURIComponent(value) : '')); },
+  getRevistaBudgetDefaults: () => req('/budgets/revista/defaults'),
+  getAvisosBudgetDefaults: (idCliente, idServicio) => req('/budgets/avisos/defaults?idCliente=' + encodeURIComponent(idCliente || '') + '&idServicio=' + encodeURIComponent(idServicio || '')),
+  getAvisosBudgetOptions: (type, params = {}) => { const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== '') as [string, string][]).toString(); return req('/budgets/avisos/options/' + encodeURIComponent(type) + (qs ? '?' + qs : '')); },
   getCostOrdersReportOptions: () => req('/reports/cost-orders/options'),
   getExpenseOrdersReportOptions: () => req('/reports/expense-orders/options'),
   downloadCostOrdersReport: (params = {}) => {

@@ -4,10 +4,11 @@ import { Icon } from '../lib/icons';
 type ConfirmTone = 'default' | 'danger' | 'warning';
 
 interface ConfirmDialogProps {
-  open: boolean;
+  open?: boolean;
   title: string;
-  description: ReactNode;
-  confirmLabel: string;
+  description?: ReactNode;
+  message?: ReactNode;
+  confirmLabel?: string;
   cancelLabel?: string;
   tone?: ConfirmTone;
   loading?: boolean;
@@ -38,7 +39,7 @@ const toneStyles: Record<ConfirmTone, { color: string; bg: string; border: strin
 
 const buttonBase: CSSProperties = { height: 40, padding: '0 16px', borderRadius: 10, fontWeight: 800, fontSize: 13, cursor: 'pointer' };
 
-export default function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel = 'Cancelar', tone = 'default', loading = false, onConfirm, onCancel }: ConfirmDialogProps) {
+export default function ConfirmDialog({ open = true, title, description, message, confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', tone = 'default', loading = false, onConfirm, onCancel }: ConfirmDialogProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const loadingRef = useRef(loading);
   const onCancelRef = useRef(onCancel);
@@ -85,7 +86,7 @@ export default function ConfirmDialog({ open, title, description, confirmLabel, 
           </div>
           <div style={{ minWidth: 0 }}>
             <div id="confirm-dialog-title" style={{ color: 'var(--fg,#0f172a)', fontSize: 18, fontWeight: 850, letterSpacing: '-.02em', lineHeight: 1.2 }}>{title}</div>
-            <div id="confirm-dialog-description" style={{ color: 'var(--muted,#64748b)', fontSize: 13.5, lineHeight: 1.55, marginTop: 8 }}>{description}</div>
+            <div id="confirm-dialog-description" style={{ color: 'var(--muted,#64748b)', fontSize: 13.5, lineHeight: 1.55, marginTop: 8 }}>{description ?? message}</div>
           </div>
         </div>
         <div style={{ padding: '15px 18px', borderTop: '1px solid var(--border,#e5e8ec)', display: 'flex', justifyContent: 'flex-end', gap: 10, background: 'rgba(15,23,42,.025)' }}>

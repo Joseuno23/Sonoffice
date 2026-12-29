@@ -19,6 +19,18 @@ Antes de implementar cualquier solicitud en este repositorio, lee este archivo y
 - Mantén los commits como unidades de trabajo revisables y usa mensajes Conventional Commit.
 - Nunca agregues atribución de IA ni líneas `Co-Authored-By`.
 - Usa lenguaje español neutro, sin acento como argentino.
+- cada accion debe tener feedback visual en frontend, mensaje de validación. No dejes acciones sin feedback.
+- Ninguna variaboe debe estar hardcodeada, por lo general tienen una tabla en la base de datos donde estan almacenadas.
+- cada accion debe tener feedback visual en frontend, mensaje de validación. No dejes acciones sin feedback.
+
+### Consistencia visual y funcional en migraciones
+
+- Antes de implementar la interfaz de un módulo migrado, compara su listado y formulario con al menos un módulo migrado equivalente (por ejemplo, Avisos o Clasificados) y reutiliza sus componentes, estructura y patrones existentes.
+- Mantén la tabla general, filtros, paginación, cabecera, barra de acciones, formularios, selectores, botones, menús, modales y jerarquía visual alineados con ese módulo de referencia. Las diferencias se limitan a las columnas, campos, cálculos y acciones propias del módulo migrado.
+- Cada acción visible debe dar feedback claro de éxito o error y validar campos antes de enviar. No dejes botones sin respuesta ni dependas solo de ocultarlos para proteger operaciones.
+- Después de crear un presupuesto, sigue el flujo del módulo de referencia: abre el registro en edición y muestra feedback de creación. Conserva el mismo patrón para guardar, agregar o editar detalles, asociar órdenes y eliminar.
+- Verifica también tipografía, peso de texto, espaciado, estados hover/disabled y comportamiento responsive contra la referencia; no basta con que los componentes tengan funciones parecidas.
+- Si una diferencia funcional o visual del legacy impide seguir el patrón migrado, presenta la diferencia y pregunta al usuario antes de elegir entre conservarla o alinearla.
 
 ## Antes de finalizar trabajo relevante
 

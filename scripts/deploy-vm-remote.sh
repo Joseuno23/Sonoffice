@@ -29,6 +29,12 @@ npm ci
 echo "==> Compilando API y frontend"
 npm run build
 
+echo "==> Aplicando seeds de presupuestos migrados (012–014, 017–021)"
+npm run db:apply-media-budget-seeds -- --budget-modules-only
+
+echo "==> Aplicando seeds de permisos de Impresos"
+npm run db:apply-impresos-budget-seeds
+
 echo "==> Validando sudo en VM"
 sudo -v < /dev/tty
 

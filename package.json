@@ -16,6 +16,7 @@
     "deploy:vm": "bash scripts/deploy-vm.sh",
     "db:apply-media-budget-seeds": "node scripts/apply-media-budget-seeds.js",
     "db:apply-media-seeds": "node scripts/apply-media-budget-seeds.js",
+    "db:apply-impresos-budget-seeds": "node scripts/apply-impresos-budget-seeds.js",
     "db:repair-expense-order-triggers": "node scripts/repair-expense-order-triggers.js"
   },
   "devDependencies": {

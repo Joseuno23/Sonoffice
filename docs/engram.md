@@ -1,6 +1,198 @@
 # Engram Portable Memory Snapshot
 
+### 2026-12-29 — Seeds de presupuestos migrados en despliegue VM
+
+`npm run deploy:vm` termina ejecutando `scripts/deploy-vm-remote.sh`. Ese flujo aplica
+los seeds de los seis presupuestos con `npm run db:apply-media-budget-seeds --
+--budget-modules-only` (012–014 y 017–021), antes de los seeds de Impresos 022–025.
+El runner multimedia sin esa opción conserva 012–021, incluyendo Órdenes de gastos
+015 y reportes 016. El SQL 018 usa DDL que puede confirmar implícitamente la
+transacción en MariaDB/MySQL; el rollback del runner no garantiza atomicidad total.
+
+### Impresos T4 — operaciones
+
+Aplicar 024 después de 023. Para anular con OC, el rol autenticado necesita `anule`
+y `anule-with-cost`, además del motivo obligatorio. Esta regla sustituye el conteo
+de cuentas del sistema anterior. Sin OC se conserva el consecutivo y el flujo de preorden.
+Duplicar excluye las asociaciones; reemplazar transfiere las actuales sin modificar saldos.
+La referencia del cliente es independiente de las OC. Quedan pendientes impresión y soportes.
+
+### Impresos T3 — costos y detalles
+
+Las órdenes históricas son de solo consulta por decisión del usuario. El límite inclusivo
+`oc_old` procede de `OC_OLD`. El SQL manual 023 agrega los parámetros y siete acciones sin
+otorgar permisos. La reversión valida presupuesto, módulo, detalle, orden y partida bajo bloqueo.
+El saldo se calcula con las asignaciones sin nota de crédito, según `VS_Model::getvaluesOC`.
+
+### 2026-12-14 — Cambio de proveedor bloqueado por asociación de OC
+
+**What**: Los updates de Avisos, Clasificados, Revista y Producción Externa
+rechazan cambiar el proveedor si el presupuesto tiene cualquier detalle asociado
+en `sys_oc_ppto`, usando la constante de módulo existente.
+**Why**: Evitar inconsistencias entre el proveedor de la cabecera, la orden y los
+detalles de una orden de costo ya asociada, sin alterar el flujo sin asociaciones.
+**Where**: Repositorios y servicios de actualización de los cuatro módulos.
+**Learned**: La consulta de asociación debe ejecutarse dentro de la transacción,
+después de bloquear la cabecera y antes de actualizar presupuesto u orden; el
+mensaje de rechazo es exacto y las pantallas ya muestran errores de API.
+
+### 2026-12-14 — Diferencia entre DbService.execute y PoolConnection.execute
+
+**What**: Se documentó que `DbService.execute()` devuelve directamente el arreglo
+de filas, mientras que `PoolConnection.execute()` devuelve la tupla de MySQL.
+**Why**: Una desestructuración incorrecta provocó un falso `not-found` al consultar
+detalles de OC en Revista y ya había riesgo de repetirlo en otros presupuestos.
+**Where**: Regla aplicable a repositorios NestJS con `apps/api/src/db/db.service.ts`;
+corrección observada en `apps/api/src/budgets/revista/revista-budgets.repository.ts`.
+
+### 2026-12-14 — Detalle Revista creado desde OC requiere tinta y unidad
+
+**What**: El flujo de asociación de OC a Revista ahora inserta `tinta_id=3`
+(Policromía) y `unidad=2`, igual que los detalles legacy existentes.
+**Why**: `det_revis.tinta_id` es obligatorio y el INSERT reducido producía
+`ER_NO_DEFAULT_FOR_FIELD`.
+**Where**: `apps/api/src/budgets/revista/revista-budgets.repository.ts` y
+`docs/ai-context.md`.
+
+### 2026-12-14 — Eliminación de detalle Revista asociado a OC
+
+**What**: La interfaz permite eliminar detalles Revista asociados a una OC,
+manteniendo solo la edición bloqueada.
+**Why**: El usuario debe poder retirar el item del presupuesto y liberar su
+asociación y valor cobrado en la orden de costo.
+**Where**: `apps/web/src/pages/RevistaBudgetForm.tsx`; el backend ya ejecuta la
+compensación en `apps/api/src/budgets/revista/revista-budgets.repository.ts`.
+La validación del backend conserva los errores como fallidos y replica la
+reapertura legacy de una OC finalizada (`8` a `27`) cuando vuelve a tener saldo.
+
+### 2026-12-14 — Corrección de duplicación de Revista
+
+**What**: Se corrigió la cantidad de placeholders del `INSERT` de cabecera al
+duplicar un presupuesto Revista.
+**Why**: MySQL devolvía `ER_WRONG_ARGUMENTS` antes de copiar los detalles.
+**Where**: `apps/api/src/budgets/revista/revista-budgets.repository.ts`.
+**Learned**: La duplicación requiere 19 parámetros dinámicos y la creación
+normal requiere 17; los valores fijos de duplicación son `-1, 0`.
+
+### 2026-12-14 — Línea gráfica de impresión Revista
+
+**What**: Se alinearon las vistas imprimibles de presupuesto y orden Revista
+con el shell visual de Avisos y Clasificados.
+**Why**: La vista Revista tenía una presentación distinta y no respetaba el
+orden ni la fila de detalle definidos por legacy.
+**Where**: `apps/web/src/pages/RevistaBudgetPrint.tsx` y
+`apps/api/src/budgets/revista/revista-budgets.repository.ts`.
+**Learned**: Legacy usa diez columnas específicas y muestra `DETALLE` en una
+fila independiente; las órdenes no incluyen SPA ni IVA SPA en el total.
+La vista también compacta las filas en impresión y evita forzar el bloque
+inferior completo a una segunda página cuando hay pocos items.
+La orientación de página quedó en A4 vertical, igual que legacy, y las firmas
+no se fuerzan a una página separada cuando caben en la primera.
+La misma orientación y compactación se aplicó a Avisos y Clasificados.
+
+### 2026-10-29 — Controles restantes etiquetados en Avisos
+
+**What**: Se agregaron IDs estables y labels semánticos al buscador del listado,
+motivo de anulación e input file de soporte de Avisos.
+**Why**: Completar la revisión de accesibilidad sin cambiar comportamiento,
+payloads, permisos ni backend.
+**Where**: `apps/web/src/pages/AvisosBudgets.tsx` y
+`apps/web/src/pages/AvisosBudgetSupport.tsx`.
+
+### 2026-10-29 — Accesibilidad semántica de Avisos
+
+**What**: `AvisosBudgetForm.tsx` eliminó el efecto post-render que mutaba el DOM
+para asociar labels y declaró IDs/`htmlFor` estables en JSX, incluidos Habilitar
+página, Tamaño y controles dinámicos de OC.
+**Why**: Corregir el bloqueo de accesibilidad sin cambiar payloads, validaciones,
+comportamiento legacy ni presentación responsive.
+**Where**: `apps/web/src/pages/AvisosBudgetForm.tsx`, `docs/ai-context.md` y
+`docs/modules-status.md`.
+
 This file is the portable, versioned Engram context for the `sonoffice` project. It lets agents on another machine recover the same project memory baseline without needing direct access to this machine's local Engram database.
+
+### 2026-11-18 — Implementación Revista tipo 3
+
+**What**: Se implementaron API, UI, rutas, impresión, soporte, acciones y seed
+idempotente para Presupuesto Revista tipo 3. Se corrigieron durante la revisión
+independiente el remapeo de relaciones OC al reemplazar, el IVA de impresión de
+orden y los defaults tributarios para que Revista no dependa del scope Avisos.
+**Why**: Migrar el submódulo preservando comportamiento legacy, línea visual y
+permisos administrables por rol.
+**Where**: `apps/api/src/budgets/revista/`, `apps/web/src/pages/RevistaBudget*.tsx`,
+`database/sql/021_seed_revista_budget_actions.sql`, documentación y runner.
+**Learned**: Revista usa `tpo_doc='revista'`, `modulo=3`; la orden conserva IVA
+pero excluye SPA/IVA SPA. El smoke mutante y la review nativa siguen pendientes.
+
+### 2026-12-10 — Seed de acciones Revista aplicado
+
+**What**: Se corrigió el alias de columnas del seed 021 y se aplicó el SQL exacto
+en `bd_medios`, confirmando `COMMIT`, 10 acciones y ejecución idempotente.
+**Why**: Root no veía acciones y Roles/Permisos no podía administrar Revista
+porque `app_actions` estaba vacío.
+**Where**: `database/sql/021_seed_revista_budget_actions.sql`,
+`docs/sql/021_seed_revista_budget_actions.sql`.
+**Learned**: Root usa acceso implícito; el rol 33 conserva visibilidad de menú,
+pero las acciones ejecutables deben asignarse manualmente desde Roles/Permisos.
+
+### 2026-10-29 — Selector responsive de Soporte de Avisos aislado
+
+**What**: El breakpoint de `720px` usa `.avisos-budget-support-grid` en lugar de
+un selector global basado en `minmax(280px`, evitando afectar Soporte de
+Producción Externa.
+**Why**: Corregir un riesgo de regresión CSS sin cambiar diseño, carga, descarga,
+labels ni permisos.
+**Where**: `apps/web/src/pages/AvisosBudgetSupport.tsx` y
+`apps/web/src/index.css`.
+
+### 2026-10-29 — Labels de búsqueda en SearchSelect de Avisos
+
+**What**: Los inputs internos de búsqueda de `SearchSelect` ahora usan IDs
+estables y labels `htmlFor` visually-hidden declarados en JSX.
+**Why**: Cerrar el último bloqueo de accesibilidad semántica sin duplicar labels
+visibles ni modificar payloads o comportamiento.
+**Where**: `apps/web/src/pages/AvisosBudgetForm.tsx`.
+
+### 2026-10-29 — BLOCK finales de revisión de Avisos
+
+**What**: Se corrigió el seed 017 para actualizar la etiqueta visible existente,
+se alineó el orden visual legacy del detalle, se hizo obligatoria la cabecera
+Medio/Contrato en UI y backend y se agregaron encabezados al resumen.
+**Why**: Cerrar los bloqueos de revisión sin alterar `Erp/`, catálogos DB,
+comportamiento de cálculo ni incentivos.
+**Where**: `database/sql/017_seed_avisos_budget_menu_actions.sql`,
+`apps/api/src/budgets/avisos/avisos-budgets.service.ts`,
+`apps/web/src/pages/AvisosBudgetForm.tsx`, documentación de apply/status.
+**Learned**: Medio y Contrato pertenecen a la cabecera; Contrato conserva el
+sentinel legacy `0` como valor válido de No Aplica.
+
+### 2026-10-28 — Correcciones de apply para Avisos antes de impresión
+
+**What**: Se corrigió el apply UI/API posterior al review `6f6b335`: `/nuevo`
+usa `create` sin perder edición de cabecera, `Observación Orden` persiste en
+`ordenes.ord_observacion`, `cargado` sigue visible y los catálogos de tipo/unidad
+se cargan desde `sys_parameter`; los días usan selección múltiple.
+**Why**: El review detectó permisos mezclados, omisión de un campo legacy y
+valores de negocio hardcodeados en el formulario.
+**Where**: `apps/api/src/budgets/avisos/avisos-budgets.repository.ts`,
+`apps/api/src/budgets/avisos/avisos-budgets.service.ts`,
+`apps/web/src/pages/AvisosBudgetForm.tsx`, `docs/apply-progress.md`,
+`docs/avisos-budget-catalogs.md`.
+**Learned**: Legacy `M_Manager::InsertInfo` crea la fila de `ordenes` al insertar
+`presup_avisos` y recibe `ord_observacion`; por eso la migración debe conservar la
+fila relacionada desde alta, no esperar únicamente a la impresión.
+
+### 2026-10-28 — Corrección final de impresión de Avisos
+
+**What**: `printData()` ahora expone el consecutivo relacionado desde
+`factura_presup`/`facturacion`; la UI muestra `FACTURA` cuando existe y recarga
+los datos después de `POST /print` antes de abrir el diálogo.
+**Why**: Evitar que el primer documento impreso use contadores, estado u orden
+obsoletos sin duplicar el efecto secundario de impresión.
+**Where**: `apps/api/src/budgets/avisos/avisos-budgets.service.ts`,
+`apps/web/src/pages/AvisosBudgetPrint.tsx`, `docs/apply-progress.md`.
+**Learned**: La recarga posterior es solo GET; la cobertura runtime/smoke contra
+DB real sigue pendiente.
 
 ## Quick Path For A New Machine
 
@@ -8,6 +200,47 @@ This file is the portable, versioned Engram context for the `sonoffice` project.
 2. Read this file before changing code when local Engram memory is missing, stale, or from another machine.
 3. Treat `sonoffice` as the canonical Engram bucket. Do not use the historical `Sonoffice` bucket for new saves.
 4. After completing meaningful work, save new memories to Engram project `sonoffice` and update this snapshot if the work must travel across machines.
+
+### 2026-10-28 — Bloqueos runtime locales de Avisos
+
+**What**: Se corrigió el wiring de `AuthModule`, el seed 017 compatible con el schema
+real y la estructura replicable para parámetros scoped mediante el DDL 018.
+**Why**: La API no iniciaba por `AuthTokenService`, MariaDB rechazaba `s.code` y la
+tabla legacy `sys_parameter` no permite claves por módulo.
+**Where**: `apps/api/src/budgets/avisos/avisos-budgets.module.ts`,
+`apps/api/src/financial-parameters/financial-tax-parameters.repository.ts`,
+`database/sql/017_seed_avisos_budget_menu_actions.sql`,
+`database/sql/018_create_scoped_parameters.sql`, `scripts/apply-media-budget-seeds.js`.
+**Learned**: El schema local de `app_actions` sí tiene `code`; el fallo provenía de
+la consulta derivada en MariaDB. `sys_parameter_scoped` se crea sin valores para que
+tasas, cliente y servicios sigan siendo configuración administrable, no hardcodeada.
+
+### 2026-10-28 — Defaults scoped de Avisos desde DB
+
+**What**: Se agregó el seed 019 para copiar IVA, SPA e IVA SPA desde `sys_parameter`
+a `sys_parameter_scoped` y registrar SPA especial 5% para cliente 1339, respaldado por
+`Erp/application/views/Managerbudget/Ppto/Aviso/V_Form_New.php`.
+**Why**: El endpoint de defaults no podía iniciar con configuración scoped vacía y no
+se deben quemar tasas ni reglas de negocio en TypeScript, config o env.
+**Where**: `database/sql/019_seed_avisos_scoped_defaults.sql`,
+`docs/sql/019_seed_avisos_scoped_defaults.sql`, runner, repositorio financiero y
+configuración de Avisos.
+**Learned**: `sys_parameter` local tiene una sola fila con `iva=19`, `spa=10` e
+`ivaspa=19`; la excepción legacy de Avisos depende del cliente 1339, no de una lista
+de servicios. El seed usa `INSERT IGNORE` para no sobrescribir configuración administrada.
+
+### 2026-10-28 — Corrección visual completa de Avisos
+
+**What**: Se alinearon listado, formulario y soporte de Avisos con los patrones
+visuales de Producción Externa y Órdenes de costo.
+**Why**: La auditoría confirmó desalineación visual; se pidió una corrección UI-only
+sin cambiar payload, reglas legacy, permisos, rutas ni impresión landscape.
+**Where**: `apps/web/src/pages/AvisosBudgets.tsx`, `AvisosBudgetForm.tsx`,
+`AvisosBudgetSupport.tsx`, `docs/ai-context.md`, `docs/modules-status.md` y
+`docs/apply-progress.md`.
+**Learned**: Las acciones de fila deben seguir viniendo de `row.actions` y los
+anulados pueden consultar soporte, pero nunca cargar archivos; el formulario no
+debe exponer incentivos editables aunque conserve históricos.
 
 ## Snapshot Metadata
 
@@ -42,6 +275,36 @@ This file is the portable, versioned Engram context for the `sonoffice` project.
 Each entry includes the Engram ID, creation date, type, title, optional topic key, session ID, and full saved content.
 
 ## Manual Additions After Snapshot
+
+### 2026-10-28 — Impresión visual de Avisos tipo 1
+
+**What**: Se implementó el imprimible de Avisos con datos de empresa, detalle
+legacy de prensa, desglose financiero, observaciones, firmas y modo `?orden=1`.
+**Why**: Completar el slice visual de `feature/avisos-presupuestos` sin tocar
+`Erp/`, manteniendo permisos y side effect de impresión.
+**Where**: `apps/web/src/pages/AvisosBudgetPrint.tsx`,
+`apps/api/src/budgets/avisos/avisos-budgets.repository.ts` y
+`apps/api/src/budgets/avisos/avisos-budgets.service.ts`.
+**Learned**: La orden omite SPA/IVA SPA, muestra observación/historial y llama al
+endpoint que actualiza impresión/`ordenes`; anulados solo se consultan con
+`view-anule` y no pueden ejecutar la impresión mutante. Incentivos se muestran
+solo si `print-data` los entrega.
+
+### 2026-10-28 — Correcciones finales de review para Avisos
+
+**What**: Se corrigió el API de Avisos para exigir motivo de anulación siempre,
+separar `view-anule` de la carga mutante de soportes y rechazar la impresión de
+orden de presupuestos anulados sin tocar `ordenes`.
+**Why**: El review detectó que el motivo solo se exigía con OC, que `view-anule`
+podía terminar habilitando una carga y que imprimir una orden anulada podía crear
+o actualizar efectos legacy.
+**Where**: `apps/api/src/budgets/avisos/avisos-budgets.service.ts`,
+`apps/api/src/budgets/avisos/avisos-budgets.repository.ts`,
+`docs/ai-context.md`, `docs/modules-status.md`.
+**Learned**: `C_Ppto::AnulePpto` exige `motivo` no vacío; `C_Ppto::Anule`
+desvincula la orden (`ordenes.doc_id = NULL`) y
+registra historial al anular; por eso `GET /print-data?orden=1` puede permanecer
+como consulta autorizada, pero `POST /print?orden=1` debe rechazar anulados.
 
 ### 2026-10-28 — Correcciones seguras de Producción Interna y Externa
 
@@ -19150,3 +19413,11 @@ Create project-level agent startup instructions and an opencode command to guide
 **Why**: User wants future agents to apply key Sonoffice migration rules from memory: legacy-first, no hardcoded business values, DB-backed menus/actions/permissions, backend permission validation, neutral Spanish, and UI consistency.
 **Where**: `.opencode/skills/sonoffice-legacy-migration/SKILL.md`, `.opencode/commands/new-module.md`, `AGENTS.md`, `docs/ai-context.md`.
 **Learned**: The skill should trigger for module migrations and functional module changes, especially with legacy CodeIgniter, menus, permissions, actions, forms, lists, prints, or seeds.</code></pre>
+
+### Corrección BLOCK visual de Avisos — 2026-10-28
+
+La UI de Avisos fue ajustada sin tocar backend ni `Erp/`: detalles asociados a
+OC son readonly y no muestran Editar/Eliminar; el formulario se adapta a
+pantallas angostas usando el patrón `1.85fr 1fr`; se eliminó el control falso de
+Observación del detalle porque legacy solo tiene `detavi_detalle`; monetarios y
+el menú de tres puntos siguen la línea visual de Externa/OC.

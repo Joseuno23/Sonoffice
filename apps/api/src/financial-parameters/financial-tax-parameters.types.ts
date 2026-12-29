@@ -13,3 +13,5 @@ export interface FinancialTaxDefaults {
 }
 
 export type FinancialTaxParameterName = keyof FinancialTaxDefaults;
+
+export type FinancialTaxParameterValues = Partial<Record<FinancialTaxParameterName, number>>;
