@@ -128,6 +128,12 @@ una base nueva, pero rechaza cualquiera de ellas si está activa. Mantiene la
 validación de las 11 acciones principales y solo confirma la transacción cuando
 las validaciones pasan.
 
+### 2026-12-29 — Faltante de órdenes finalizadas en reporte general
+
+En el reporte general de órdenes de costo, «Faltante» se informa como 0 cuando
+el estado de la orden es 8 (finalizada), tanto para registros actuales como
+legacy. Para los demás estados se conserva el cálculo/valor existente.
+
 ### 2026-12-28 — Campos requeridos al asociar una OC
 
 La asociación desde OC conserva campos y defaults propios de cada módulo. Los

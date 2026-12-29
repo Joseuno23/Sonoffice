@@ -172,7 +172,9 @@ export class ReportsRepository {
         (((${this.numberExpr(o, 'o', ['valor'], '0')}) - (${this.numberExpr(o, 'o', ['valor'], '0')} * (${this.numberExpr(o, 'o', ['porc_descuento'], '0')} / 100))) * (${this.numberExpr(o, 'o', ['porc_iva'], '0')} / 100)) AS iva,
         ${this.numberExpr(d, 'd', ['total'], '0')} AS total,
         ${this.numberExpr(d, 'd', ['total_cobrado'], '0')} AS cobrado,
-        GREATEST(${this.numberExpr(d, 'd', ['total'], '0')} - ${this.numberExpr(d, 'd', ['total_cobrado'], '0')}, 0) AS faltante,
+        CASE WHEN o.id_estado = ${COST_ORDER_STATUS_FINALIZED} THEN 0
+          ELSE GREATEST(${this.numberExpr(d, 'd', ['total'], '0')} - ${this.numberExpr(d, 'd', ['total_cobrado'], '0')}, 0)
+        END AS faltante,
         s.nombre AS servicio,
         ${this.textExpr(o, 'o', ['cebe', 'CEBE', 'id_cebe'])} AS cebe,
         CASE o.tipo WHEN 'I' THEN 'INTERNA' WHEN 'E' THEN 'EXTERNA' ELSE o.tipo END AS tipo,
@@ -243,7 +245,9 @@ export class ReportsRepository {
         ${this.numberExpr(o, 'o', ['ordcos_iva', 'iva'], '0')} AS iva,
         ${this.numberExpr(o, 'o', ['ordcos_total', 'total'], '0')} AS total,
         ${this.numberExpr(o, 'o', ['ordcos_vlrcobrado', 'cobrado'], '0')} AS cobrado,
-        ${this.numberExpr(o, 'o', ['ordcos_vlrfaltante', 'faltante'], '0')} AS faltante,
+        ${statusId
+          ? `CASE WHEN o.${statusId} = ${COST_ORDER_STATUS_FINALIZED} THEN 0 ELSE ${this.numberExpr(o, 'o', ['ordcos_vlrfaltante', 'faltante'], '0')} END`
+          : this.numberExpr(o, 'o', ['ordcos_vlrfaltante', 'faltante'], '0')} AS faltante,
         s.nombre AS servicio,
         s.tpsv_cebe AS cebe,
         ${typeExpr} AS tipo,
