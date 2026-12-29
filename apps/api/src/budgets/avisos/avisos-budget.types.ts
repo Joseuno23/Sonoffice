@@ -97,6 +97,6 @@ export interface AvisosDetailPayload {
   tamano?: unknown; tipo?: unknown; unidad?: unknown; idCopy?: unknown; ordenCosto?: unknown;
   valorAsignadoOc?: unknown;
 }
-export interface AvisosCostOrderPayload { orderId?: unknown; orderDetailId?: unknown; assigned?: unknown; }
+export interface AvisosCostOrderPayload extends AvisosDetailPayload { orderId?: unknown; orderDetailId?: unknown; assigned?: unknown; pageEnabled?: unknown; }
 export interface AvisosOptionRow extends RowDataPacket { id: number; label: string; }
 export interface AvisosOrderRow extends RowDataPacket { id: number; fecha: Date|string|null; fechaImp: Date|string|null; proveedor: string|null; observacion: string|null; numImpresiones: number|null; }
