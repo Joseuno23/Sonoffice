@@ -150,7 +150,7 @@ export default function ExternalProductionBudgets() {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { reload(); }, [page, debouncedQ, estado]);
+  useEffect(() => { reload(); }, [page, debouncedQ, estado, isInternal]);
 
   useEffect(() => {
     if (!addOrderTarget) return undefined;

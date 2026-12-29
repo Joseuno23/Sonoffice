@@ -134,6 +134,12 @@ En el reporte general de órdenes de costo, «Faltante» se informa como 0 cuand
 el estado de la orden es 8 (finalizada), tanto para registros actuales como
 legacy. Para los demás estados se conserva el cálculo/valor existente.
 
+### 2026-12-29 — Recarga al cambiar entre Producción Interna y Externa
+
+La lista compartida de presupuestos recarga sus datos cuando cambia de ruta entre
+Producción Interna y Producción Externa. Cada ruta mantiene su endpoint y su tabla
+propios (`presup_prodi` para interna y `presup_prode` para externa).
+
 ### 2026-12-28 — Campos requeridos al asociar una OC
 
 La asociación desde OC conserva campos y defaults propios de cada módulo. Los

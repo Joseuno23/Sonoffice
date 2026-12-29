@@ -15,6 +15,11 @@ require.extensions['.ts'] = (module, file) => {
 
 const { InternalProductionBudgetsService } = require('../../apps/api/src/budgets/internal-production/internal-production-budgets.service');
 
+test('changing between internal and external routes reloads the shared budget list', () => {
+  const source = fs.readFileSync(require.resolve('../../apps/web/src/pages/ExternalProductionBudgets.tsx'), 'utf8');
+  assert.match(source, /useEffect\(\(\) => \{ reload\(\); \}, \[page, debouncedQ, estado, isInternal\]\)/);
+});
+
 function setup({ menuAccess = true, actions = [], repository = {} } = {}) {
   const calls = [];
   const repo = new Proxy(repository, {
