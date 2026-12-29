@@ -121,6 +121,13 @@ La validación se ejecuta dentro de la misma transacción antes de actualizar la
 cabecera y la orden; sin asociación se conservan las actualizaciones existentes.
 Producción Interna no participa porque no tiene proveedor editable.
 
+### 2026-12-29 — Verificación de seeds de Impresos en base nueva
+
+El runner de Impresos acepta que no existan acciones secundarias redundantes en
+una base nueva, pero rechaza cualquiera de ellas si está activa. Mantiene la
+validación de las 11 acciones principales y solo confirma la transacción cuando
+las validaciones pasan.
+
 ### 2026-12-28 — Campos requeridos al asociar una OC
 
 La asociación desde OC conserva campos y defaults propios de cada módulo. Los
