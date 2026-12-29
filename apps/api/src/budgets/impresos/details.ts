@@ -62,21 +62,9 @@ async function list(c:PoolConnection,budget:number,cutoff:number,input:Input,act
   return {rows,elements,concepts,units,actions:[...actions]};
 }
 
-export async function checkCredit(c:PoolConnection,client:number,excluded:string,additional=0) {
-  const [[row]] = await c.execute<Row[]>(`SELECT id_status,total_credito,total_recaudado,total_retencion FROM sys_clients
-    WHERE id_client=? AND cliente=1 FOR UPDATE`,[client]);
+async function assertClientActive(c:PoolConnection,client:number) {
+  const [[row]] = await c.execute<Row[]>('SELECT id_status FROM sys_clients WHERE id_client=? AND cliente=1 FOR UPDATE',[client]);
   if (!row || [9999,4].includes(Number(row.id_status))) throw new BudgetError('El cliente está inactivo.');
-  if (!(Number(row.total_credito)>0)) return;
-  if (!excluded) throw new BudgetError('Falta configurar las exclusiones de crédito.');
-  const ids = excluded.split(',').map(value=>numeric(value,true));
-  const params = ids.map(()=>'?').join(',');
-  const [[balance]] = await c.execute<Row[]>(`SELECT COALESCE((SELECT SUM(total) FROM all_presup
-    WHERE id_cliente=? AND estado NOT IN (9999,47) AND id_servicio NOT IN (${params})),0) +
-    COALESCE((SELECT SUM(total)-SUM(cobrado) FROM sys_orden_costos WHERE id_cliente=? AND id_estado NOT IN (4,8)
-    AND id_servicio NOT IN (${params})),0) debt`,[client,...ids,client,...ids]);
-  if (Number(balance.debt)+additional-Number(row.total_recaudado)-Number(row.total_retencion)>Number(row.total_credito)) {
-    throw new BudgetError('El cliente supera el límite de crédito. Comunícate con contabilidad.');
-  }
 }
 
 export async function loadOrder(c:PoolConnection,b:Row,id:number,historical:boolean,reverse=false,replacing=false) {
@@ -100,12 +88,15 @@ async function search(c:PoolConnection,b:Row,id:number,historical:boolean) {
   await loadOrder(c,b,id,historical);
   const [rows] = await c.execute<Row[]>(historical ? `SELECT ordcos_id id_orden,dordcos_id id_detalle,dordcos_detalle detalle,
     dordcos_total total,0 total_cobrado FROM det_ordcostos WHERE ordcos_id=?` :
-    `SELECT id_orden,id_detalle,detalle,total,total_cobrado FROM sys_detalle_costo WHERE id_orden=?`,[id]);
+     `SELECT d.id_orden,d.id_detalle,d.detalle,d.total,d.total_cobrado FROM sys_detalle_costo d
+     WHERE d.id_orden=? AND NOT EXISTS (SELECT 1 FROM sys_oc_ppto linked
+       WHERE linked.id_orden=d.id_orden AND linked.id_detalle_orden=d.id_detalle
+       AND COALESCE(linked.modulo,0)<>? AND linked.nota_credito=0)`,historical?[id]:[id,MODULE_ID]);
   return {historical,items:rows.map(row=>({...row,available:Number(row.total)-Number(row.total_cobrado)}))};
 }
 
 export async function lockCost(c:PoolConnection,order:number,item:number) {
-  const [[cost]] = await c.execute<Row[]>(`SELECT id_orden,id_detalle,total,total_cobrado FROM sys_detalle_costo
+  const [[cost]] = await c.execute<Row[]>(`SELECT id_orden,id_detalle,detalle,total,total_cobrado FROM sys_detalle_costo
     WHERE id_orden=? AND id_detalle=? FOR UPDATE`,[order,item]);
   if (!cost || Number(cost.id_orden)!==order || Number(cost.id_detalle)!==item) throw new BudgetError(unavailable);
   return cost;
@@ -119,13 +110,16 @@ export async function changeCost(c:PoolConnection,b:Row,input:Input,cutoff:numbe
   if (!(amount>0) || !Number.isSafeInteger(Number((amount*100).toFixed(6)))) throw new BudgetError('Valor de asignación inválido.');
   const header = await loadOrder(c,b,order,false,!!link);
   const cost = await lockCost(c,order,item);
+  const [foreignLinks] = await c.execute<Row[]>(`SELECT id_ppto FROM sys_oc_ppto
+    WHERE id_orden=? AND id_detalle_orden=? AND COALESCE(modulo,0)<>? AND nota_credito=0 FOR UPDATE`,[order,item,MODULE_ID]);
+  if (!link && foreignLinks.length) throw new BudgetError(unavailable);
   const [charges] = await c.execute<Row[]>(`SELECT cobrado_item FROM sys_oc_ppto WHERE id_orden=? AND nota_credito=0 FOR UPDATE`,[order]);
   const delta = link ? -amount : amount;
   const charged = Number((charges.reduce((sum,r)=>sum+Number(r.cobrado_item),0)+delta).toFixed(2));
   const line = Number((Number(cost.total_cobrado)+delta).toFixed(2));
   const remaining = Number((Number(header.valor)-charged).toFixed(2));
   if (!(line>=0 && line<=Number(cost.total) && remaining>=0 && charged>=0)) throw new BudgetError('Saldo insuficiente. Actualiza la consulta.');
-  const detail = link ? link.id_detalle_ppto : await insert(c,b.imp_id,input,order,amount);
+  const detail = link ? link.id_detalle_ppto : await insert(c,b.imp_id,{...input,dimp_observacion:cost.detalle},order,amount);
   await c.execute('UPDATE sys_detalle_costo SET total_cobrado=? WHERE id_orden=? AND id_detalle=?',[line,order,item]);
   if (link) {
     const [deleted] = await c.execute<ResultSetHeader>(`DELETE FROM sys_oc_ppto WHERE id_ppto=? AND modulo=? AND id_detalle_ppto=?
@@ -166,15 +160,15 @@ async function changeExisting(c:PoolConnection,b:Row,action:string,input:Input,c
   }
 }
 
-export async function costRules(c:PoolConnection) {
+export async function costRules(c:PoolConnection,lock=true) {
   const [rules] = await c.execute<Row[]>(`SELECT parameter_name name,parameter_value value FROM sys_parameter_scoped
-    WHERE module_code='impresos' AND parameter_name IN ('oc_old','credit_exclusions') FOR UPDATE`);
+    WHERE module_code='impresos' AND parameter_name='oc_old'${lock?' FOR UPDATE':''}`);
   const config = Object.fromEntries(rules.map(r=>[r.name,r.value]));
-  return {cutoff:numeric(config.oc_old,true),excluded:config.credit_exclusions};
+  return {cutoff:numeric(config.oc_old,true)};
 }
 
 export async function processDetails(c:PoolConnection,b:Row,action:string,input:Input,actions:Set<string>) {
-  const {cutoff,excluded} = await costRules(c);
+  const {cutoff} = await costRules(c,action!=='detail-list');
   if (action==='detail-list') return list(c,b.imp_id,cutoff,input,actions);
   if (action==='cost-search') {
     const order = numeric(input.ordcos_id,true);
@@ -188,6 +182,6 @@ export async function processDetails(c:PoolConnection,b:Row,action:string,input:
   else await changeExisting(c,b,action,input,cutoff);
   const result = await totals(c,b.imp_id,Number(b.imp_desc),Number(b.imp_iva),Number(b.imp_spa),Number(b.imp_ivaspa));
   await c.execute('UPDATE impresos SET imp_valor=?,imp_total=? WHERE imp_id=?',[result.value,result.total,b.imp_id]);
-  if (action==='detail-add' || action==='detail-edit') await checkCredit(c,b.pvcl_id_clie,excluded);
+  if (action==='detail-add' || action==='detail-edit') await assertClientActive(c,b.pvcl_id_clie);
   return result;
 }

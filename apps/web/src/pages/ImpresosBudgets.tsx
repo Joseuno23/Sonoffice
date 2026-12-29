@@ -27,6 +27,11 @@ const initial = { search:'', status:'', page:'1' };
 const border = '1px solid var(--border,#e5e8ec)';
 const surface = 'var(--surface,#fff)';
 const muted = 'var(--muted,#64748b)';
+const orderInput: CSSProperties = {
+  width:'100%', height:44, padding:'0 13px', borderRadius:10,
+  border:'1px solid var(--border-strong,#d5d9e0)', background:surface,
+  color:'var(--fg,#0f172a)', fontSize:14, boxSizing:'border-box',
+};
 const cell = { padding:'13px 16px', fontSize:13, color:'var(--fg-2,#334155)' };
 const th: CSSProperties = {
   padding:'11px 16px', fontSize:11, fontWeight:700, letterSpacing:'.06em',
@@ -93,7 +98,6 @@ export default function ImpresosBudgets() {
   async function submit({row,action}:Operation) {
     if (busy) return;
     if (action==='anule' && row.linked && !value.trim()) return setWarning('Indica el motivo de anulación.');
-    if (action==='add-order' && !value.trim()) return setWarning('Indica la orden del cliente.');
     setBusy(true);
     setWarning('');
     try {
@@ -114,7 +118,7 @@ export default function ImpresosBudgets() {
   function select(row:Row,action:string) {
     setMenu(undefined);
     if (action==='edit') return navigate(`${base}/${row.id}/editar`);
-    if (action==='print' || action==='print-order') return navigate(`${base}/${row.id}/imprimir${action==='print-order'?'?orden=1':''}`);
+    if (action==='print' || action==='print-order') return window.open(`${base}/${row.id}/imprimir?${action==='print-order'?'orden=1&':''}autoprint=1`,'_blank','noopener,noreferrer');
     if (action==='support') return navigate(`${base}/${row.id}/soportes`);
     setValue(action==='add-order'?row.orden || '':'');
     setWarning('');
@@ -161,7 +165,11 @@ export default function ImpresosBudgets() {
             </tr></thead>
             <tbody>{data.rows.map(row => <tr key={row.id} style={{borderBottom:border}}>
               <td style={{...cell,fontFamily:'JetBrains Mono,monospace',fontWeight:700}}>
-                #{row.id}
+                <button type="button" onClick={()=>navigate(`${base}/${row.id}/editar`)}
+                  style={{padding:0,border:0,background:'transparent',color:'var(--brand,#0891b2)',
+                    fontFamily:'inherit',fontWeight:800,cursor:'pointer',textDecoration:'underline',textUnderlineOffset:3}}>
+                  #{row.id}
+                </button>
                 <div style={{color:muted,fontSize:11,marginTop:3}}>
                   {row.fecha ? new Date(row.fecha.slice(0,10)+'T00:00:00').toLocaleDateString('es-CO') : 'Sin registro'}
                 </div>
@@ -206,7 +214,11 @@ export default function ImpresosBudgets() {
       <div style={{position:'fixed',top:`min(${menu.y+6}px, 100vh - ${menu.row.actions.length*34+24}px)`,left:Math.max(0,menu.x-190),
         width:190,zIndex:41,background:surface,border,borderRadius:10,boxShadow:'var(--shadow-lg)',padding:6}}>
         {menu.row.actions.map(action=><button key={action} style={{...nav(false),border:0,width:'100%',
-          color:action==='anule'?'#b91c1c':cell.color}} onClick={()=>select(menu.row,action)}>
+          height:'auto',padding:'9px 11px',borderRadius:8,fontWeight:400,justifyContent:'flex-start',
+          color:action==='anule'?'#ef4444':cell.color,background:'transparent'}}
+          onMouseEnter={event=>{event.currentTarget.style.background='var(--surface-2,#f7f8fa)';}}
+          onMouseLeave={event=>{event.currentTarget.style.background='transparent';}}
+          onClick={()=>select(menu.row,action)}>
           {action==='edit' && <Icon d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z" size={16} sw={2} />}
           {labels[action]}
         </button>)}
@@ -217,8 +229,11 @@ export default function ImpresosBudgets() {
       confirmLabel={info?'Cerrar':operation.action==='view-anule'?'Reintentar':'Confirmar'}
       onCancel={()=>setOperation(undefined)} onConfirm={()=>info?setOperation(undefined):submit(operation)}
       description={<>
-        {operation.action==='add-order' && <label>Orden del cliente
-          <input style={{width:'100%'}} value={value} onChange={event=>setValue(event.target.value)} /></label>}
+        {operation.action==='add-order' && <label style={{display:'block',fontSize:13,fontWeight:600,color:'var(--fg-2,#334155)'}}>
+          Orden del cliente
+          <input aria-label="Orden del cliente" style={{...orderInput,marginTop:6}} value={value}
+            onChange={event=>setValue(event.target.value)} />
+        </label>}
         {operation.action==='anule' && (operation.row.linked?'Se revertirán los costos asociados.':'¿Anular este presupuesto?')}
         {operation.action==='anule' && operation.row.linked && <textarea aria-label="Motivo de anulación" placeholder="Motivo de anulación"
           rows={3} style={{width:'100%'}} value={value} onChange={event=>setValue(event.target.value)} />}

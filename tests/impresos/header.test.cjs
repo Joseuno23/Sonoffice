@@ -160,6 +160,23 @@ test('NewP, LoadSelect and Edit load scoped rates, eligible catalogs and order',
   assert.equal((await api.get(user,'42')).data.header.ord_id,71);
 });
 
+test('inactive and printed budgets open in read-only view while edits remain unavailable', async () => {
+  for (const row of [{...current,est_id:5},{...current,num_impresiones:0},{...current,est_id:1}]) {
+    const actions=row.est_id===1?['create']:['create','edit'];
+    const {api,writes}=setup({row,actions});
+    const result=await api.get(user,'42');
+    assert.equal(result.success,true,result.message);
+    assert.equal(result.data.header.imp_id,42);
+    assert.equal(result.data.editable,false);
+    assert.deepEqual(writes,[]);
+  }
+  const denied=await setup({row:{...current,est_id:9999},actions:['edit']}).api.get(user,'42');
+  assert.equal(denied.success,false,'canceled budgets still require view-anule');
+  const allowed=await setup({row:{...current,est_id:9999},actions:['edit','view-anule']}).api.get(user,'42');
+  assert.equal(allowed.success,true);
+  assert.equal(allowed.data.editable,false);
+});
+
 test('InsertInfo locks shared counter, uses session and advances after order', async () => {
   const {api,calls,writes} = setup();
   const r = await api.create(user,{...body,pvcl_id_clie:f.special.client,imp_spa:undefined});
@@ -191,10 +208,17 @@ test('menu and action denials leave all writes and counter untouched', async () 
   for (const settings of [{menu:false},{actions:[]}]) {
     const {api,writes,calls} = setup(settings);
     if (!settings.menu && !settings.actions) assert.equal((await api.list(user,{})).success,false);
-    for (const result of [await api.form(user),await api.get(user,'42'),await api.options(user,'12','edit'),
-      await api.create(user,body),await api.update(user,'42',body)]) assert.equal(result.errorCode,'IMPRESOS_FORBIDDEN');
+    if (settings.menu===false) {
+      for (const result of [await api.form(user),await api.get(user,'42'),await api.options(user,'12','edit'),
+        await api.create(user,body),await api.update(user,'42',body)]) assert.equal(result.errorCode,'IMPRESOS_FORBIDDEN',JSON.stringify(result));
+    } else {
+      assert.equal((await api.get(user,'42')).success,true,'menu access permits read-only viewing');
+      assert.equal((await api.options(user,'12','edit')).success,true,'menu access permits read-only catalog labels');
+      assert.equal((await api.create(user,body)).errorCode,'IMPRESOS_FORBIDDEN');
+      assert.equal((await api.update(user,'42',body)).errorCode,'IMPRESOS_FORBIDDEN');
+    }
     assert.deepEqual(writes,[]);
-    assert.deepEqual(calls,[]);
+    if (settings.menu===false) assert.deepEqual(calls,[]);
   }
 });
 

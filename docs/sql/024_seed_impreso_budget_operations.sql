@@ -10,3 +10,14 @@ FROM (
   UNION ALL SELECT 'replace','Reemplazar presupuesto de impresos'
 ) seed
 WHERE NOT EXISTS (SELECT 1 FROM app_actions a WHERE a.code=CONCAT('impresos-budgets.',seed.action_code));
+
+-- Keep the role-permission labels consistent with sibling budget modules.
+UPDATE app_actions SET label=CASE action_code
+  WHEN 'add-order' THEN 'Add Orden'
+  WHEN 'anule' THEN 'Anular'
+  WHEN 'view-anule' THEN 'Ver Anulación'
+  WHEN 'duplicate' THEN 'Duplicar'
+  WHEN 'replace' THEN 'Reemplazar'
+  ELSE label END
+WHERE module_code='impresos-budgets'
+  AND action_code IN ('add-order','anule','view-anule','duplicate','replace');

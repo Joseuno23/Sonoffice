@@ -36,7 +36,7 @@ require.extensions['.ts'] = (module,file) => {
 };
 const {ImpresosService} = require('../../apps/api/src/budgets/impresos/impresos.service');
 const {ImpresosRepository} = require('../../apps/api/src/budgets/impresos/impresos.repository');
-const actions=['print','print-order','support','support-upload','support-download'];
+const actions=['print','print-order','support'];
 const pdf={originalname:'new.pdf',mimetype:'application/pdf',buffer:Buffer.from('%PDF-1.4\n1 0 obj\nendobj\n%%EOF')};
 const user={roleId:33,userId:17};
 const old={nombre:'old.txt',fecha:'2026-01-01'};
@@ -83,8 +83,8 @@ function setup(opts={}) {
       return result;
     },
   };
-  const permissions={hasMenuAccess:async()=>!opts.noMenu,getRoleModuleActions:async()=>new Set(
-    [...actions,'view-anule'].filter(a=>a!==opts.deny))};
+  const grants=opts.grants??[...actions,'view-anule'].filter(a=>a!==opts.deny);
+  const permissions={hasMenuAccess:async()=>!opts.noMenu,getRoleModuleActions:async()=>new Set(grants)};
   const service=new ImpresosService(new ImpresosRepository(db),permissions,{});
   const run=(action,input)=>service.document(user,'42',action,input);
   const hash=()=>createHash('sha256').update(JSON.stringify([writes,[...files]])).digest('hex');
@@ -99,9 +99,21 @@ async function reject(action,opts,input) {
   assert.ok(result.message);
   assert.equal(hash(),before);
 }
-for (const action of actions) test(action+' requires menu, permission and client scope',async()=>{
-  for (const opts of [{noMenu:true},{deny:action},{scope:true},{state:9999,deny:'view-anule'}]) {
+for (const action of ['print','print-order','support','support-upload','support-download']) test(action+' requires menu, permission and client scope',async()=>{
+  const permission=action.startsWith('support-')?'support':action;
+  for (const opts of [{noMenu:true},{deny:permission},{scope:true},{state:9999,deny:'view-anule'}]) {
     await reject(action,opts,action==='support-upload'?pdf:old.nombre);
+  }
+});
+test('support read, upload and download share one support permission',async()=>{
+  const {run}=setup({grants:['support']});
+  assert.equal((await run('support')).data.upload,true);
+  assert.equal((await run('support-upload',pdf)).success,true);
+  assert.equal((await run('support-download',old.nombre)).success,true);
+});
+test('legacy granular support grants do not authorize operations without support',async()=>{
+  for(const action of ['support-upload','support-download']) {
+    await reject(action,{grants:[action]},action==='support-upload'?pdf:old.nombre);
   }
 });
 for (const order of [false,true]) test('locked legacy print projection and transitions: order='+order,async()=>{

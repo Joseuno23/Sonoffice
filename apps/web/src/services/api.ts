@@ -2,6 +2,7 @@
 const BASE = '/api';
 const ASSET_ORIGIN = import.meta.env.DEV ? 'http://localhost:3001' : '';
 const UNAUTHORIZED_EVENT = 'sonoffice:unauthorized';
+type AvisosCostOrderPayload = { orderId: number; orderDetailId: number; assigned: number; titulo: string; unidad: number; pagina: number; tinta: number; numColumnas: number; numCentimetros: number; tamano: string; pageEnabled: boolean; posicion: string; tipo: string; tarifa: number; valor: number; numAvisos: number; fechaInsercion?: string; tarifaAviso?: number | null; numDias?: number | null; detalle?: string; idCopy?: number | null };
 
 export class ApiError extends Error {
   status: number;
@@ -295,7 +296,7 @@ export const api = {
   updateAvisosBudgetDetail: (id, detailId, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'PUT', body: JSON.stringify(payload) }),
   deleteAvisosBudgetDetail: (id, detailId) => req('/budgets/avisos/' + encodeURIComponent(id) + '/details/' + encodeURIComponent(detailId), { method: 'DELETE' }),
   getAvisosBudgetCostOrderDetails: (id, orderId) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details?orderId=' + encodeURIComponent(orderId || '')),
-  addAvisosBudgetCostOrderDetail: (id, payload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details', { method: 'POST', body: JSON.stringify(payload) }),
+  addAvisosBudgetCostOrderDetail: (id, payload: AvisosCostOrderPayload) => req('/budgets/avisos/' + encodeURIComponent(id) + '/cost-order-details', { method: 'POST', body: JSON.stringify(payload) }),
   printAvisosBudget: (id, options: { order?: boolean } = {}) => req('/budgets/avisos/' + encodeURIComponent(id) + '/print' + (options.order ? '?orden=1' : ''), { method: 'POST' }),
   anuleAvisosBudget: (id, observacion) => req('/budgets/avisos/' + encodeURIComponent(id) + '/anule', { method: 'POST', body: JSON.stringify({ observacion }) }),
   duplicateAvisosBudget: (id) => req('/budgets/avisos/' + encodeURIComponent(id) + '/duplicate', { method: 'POST' }),

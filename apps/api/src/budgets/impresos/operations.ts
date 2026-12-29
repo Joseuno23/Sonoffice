@@ -1,6 +1,6 @@
 import {PoolConnection, ResultSetHeader, RowDataPacket as Row} from 'mysql2/promise';
 import {BudgetError, DOCUMENT, editable, MODULE_ID, numbered} from './impresos.repository';
-import {changeCost, checkCredit, costRules, loadOrder, lockCost} from './details';
+import {changeCost, costRules, loadOrder, lockCost} from './details';
 
 export const messages = {
   'add-order':'Orden actualizada.',
@@ -135,14 +135,12 @@ export async function operate(c:PoolConnection,b:Row,user:number,permissions:Set
   if (!available(b,permissions,links.length>0).includes(action)) throw new BudgetError('Acción no disponible. Actualiza la consulta.');
   if (action==='view-anule') return {id,date:b.fecha_anulacion,number:b.consecutivo_anulacion,note:b.imp_observacion};
   if (action==='add-order') {
-    if (typeof input.order!=='string' || !input.order.trim()) throw new BudgetError('Indica la orden del cliente.');
-    await c.execute('UPDATE impresos SET imp_numorden=? WHERE imp_id=?',[input.order.trim(),id]);
+    if (typeof input.order!=='string') throw new BudgetError('Indica la orden del cliente.');
+    await c.execute('UPDATE impresos SET imp_numorden=? WHERE imp_id=?',[input.order,id]);
     return {id};
   }
   const [details] = await c.execute<Row[]>('SELECT * FROM det_impresos WHERE imp_id=? ORDER BY dimp_id FOR UPDATE',[id]);
   if (action==='duplicate') {
-    const {excluded} = await costRules(c);
-    await checkCredit(c,b.pvcl_id_clie,excluded,Number(b.imp_total));
     return {id:await copyBudget(c,b,user,details,new Map(),false)};
   }
   const cutoff = links.length ? (await costRules(c)).cutoff : 0;

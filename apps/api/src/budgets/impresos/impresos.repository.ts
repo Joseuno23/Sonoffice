@@ -75,11 +75,11 @@ export class ImpresosRepository {
     });
   }
 
-  withDetails<T>(id: number, work: (c: PoolConnection,row: RowDataPacket) => Promise<T>) {
+  withDetails<T>(id: number, work: (c: PoolConnection,row: RowDataPacket) => Promise<T>, readOnly=false) {
     return this.db.transaction(async c => {
       const [[row]] = await c.execute<RowDataPacket[]>(`SELECT imp_id,est_id,num_impresiones,pvcl_id_clie,pvcl_id_prov,
-        imp_iva,imp_desc,imp_spa,imp_ivaspa FROM impresos WHERE imp_id=? FOR UPDATE`,[id]);
-      if (!row || Number(row.imp_id)!==id || !editable(row)) throw new BudgetError('Presupuesto no disponible para edición.');
+        imp_iva,imp_desc,imp_spa,imp_ivaspa FROM impresos WHERE imp_id=?${readOnly?'':' FOR UPDATE'}`,[id]);
+      if (!row || Number(row.imp_id)!==id || (!readOnly && !editable(row))) throw new BudgetError('Presupuesto no disponible para edición.');
       return work(c,row);
     });
   }
@@ -170,7 +170,16 @@ export class ImpresosRepository {
     const [row] = await this.db.execute<RowDataPacket[]>(`SELECT i.imp_id,i.est_id,i.num_impresiones,
       i.pvcl_id_clie,i.pvcl_id_prov,i.camp_id,i.pdcl_id,i.tpsv_id,i.contrato,i.imp_numorden,
       i.imp_numcotizacion,i.imp_observacion,i.imp_desc,i.imp_iva,i.imp_spa,i.imp_ivaspa,
-      i.imp_valor,i.imp_total,o.ord_id,o.ord_observacion FROM impresos i
+      i.imp_valor,i.imp_total,cl.nombre cliente,pr.nombre proveedor,ca.camp_nombre campana,
+      pd.pdcl_nombre producto,s.nombre servicio,CASE WHEN i.contrato=0 THEN 'No aplica'
+        ELSE CONCAT_WS(' ',co.numero,'- valor -',co.valor,'vigencia',co.fecha_inicio,'-',co.fecha_vencimiento) END contrato_label,
+      o.ord_id,o.ord_observacion FROM impresos i
+      LEFT JOIN sys_clients cl ON cl.id_client=i.pvcl_id_clie
+      LEFT JOIN sys_clients pr ON pr.id_client=i.pvcl_id_prov
+      LEFT JOIN cat_campanas ca ON ca.camp_id=i.camp_id
+      LEFT JOIN cat_prodsclies pd ON pd.pdcl_id=i.pdcl_id
+      LEFT JOIN sys_tipo_servicio s ON s.id_tipo_servicio=i.tpsv_id
+      LEFT JOIN sys_contratos co ON co.id=i.contrato
       LEFT JOIN ordenes o ON o.doc_id=i.imp_id AND o.tpo_doc=? WHERE i.imp_id=? LIMIT 1`, [DOCUMENT,id]);
     return row;
   }

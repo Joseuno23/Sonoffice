@@ -1,5 +1,14 @@
 # Engram Portable Memory Snapshot
 
+### 2026-12-29 — Seeds de presupuestos migrados en despliegue VM
+
+`npm run deploy:vm` termina ejecutando `scripts/deploy-vm-remote.sh`. Ese flujo aplica
+los seeds de los seis presupuestos con `npm run db:apply-media-budget-seeds --
+--budget-modules-only` (012–014 y 017–021), antes de los seeds de Impresos 022–025.
+El runner multimedia sin esa opción conserva 012–021, incluyendo Órdenes de gastos
+015 y reportes 016. El SQL 018 usa DDL que puede confirmar implícitamente la
+transacción en MariaDB/MySQL; el rollback del runner no garantiza atomicidad total.
+
 ### Impresos T4 — operaciones
 
 Aplicar 024 después de 023. Para anular con OC, el rol autenticado necesita `anule`

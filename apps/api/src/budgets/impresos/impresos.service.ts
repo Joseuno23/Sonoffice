@@ -81,7 +81,8 @@ export class ImpresosService {
   }
 
   document(user:RequestUser,budget:string,action:'print'|'print-order'|'support'|'support-upload'|'support-download',input?:Upload|string) {
-    return this.run(user,action,async actions=>{
+    const permission = action.startsWith('support-') ? 'support' : action;
+    return this.run(user,permission,async actions=>{
       const key = id(budget);
       const scope = await this.repo.scope(user.roleId);
       const support = new SupportRequest();
@@ -117,17 +118,19 @@ export class ImpresosService {
 
   details(user: RequestUser, budget: string, action: string, input: Input) {
     const valid = Object.prototype.hasOwnProperty.call(detailMessages,action);
-    return this.run(user,valid ? action : '',async actions => {
-      if (!valid || !actions.has('edit') || !actions.has('detail-list') ||
-          (action === 'cost-assign' && !actions.has('cost-search'))) throw new BudgetError('Acceso denegado.');
+    const readOnly = action==='detail-list';
+    const permission = readOnly ? null : action.startsWith('detail-') ? 'edit' : action.startsWith('cost-') ? 'add-order' : valid ? action : '';
+    return this.run(user,permission,async actions => {
+      if (!valid || (!readOnly && action.startsWith('detail-') && !actions.has('edit'))) throw new BudgetError('Acceso denegado.');
       const scope = await this.repo.scope(user.roleId);
       const key = id(budget);
       return this.repo.withDetails(key,async (connection,row) => {
         checkClient(scope,Number(row.pvcl_id_clie));
+        if (Number(row.est_id)===9999 && !actions.has('view-anule')) throw new BudgetError('Acceso denegado.');
         checkSpaTax(input.imp_ivaspa,Number(row.imp_ivaspa));
         if (input.imp_id !== undefined && id(input.imp_id) !== key) throw new BudgetError('Presupuesto incorrecto.');
-        return processDetails(connection,row,action,input,actions);
-      });
+        return processDetails(connection,row,action,input,readOnly && !editable(row) ? new Set<string>() : actions);
+      },readOnly);
     },valid ? detailMessages[action] : null);
   }
 
@@ -140,19 +143,27 @@ export class ImpresosService {
 
   form(user: RequestUser, budget?: string) {
     const creating = budget === undefined;
-    return this.run(user,creating ? 'create' : 'edit',async () => {
+    return this.run(user,creating ? 'create' : null,async actions => {
       const scope = await this.repo.scope(user.roleId);
       const header = creating ? null : await this.repo.get(id(budget));
       if (!creating) {
-        if (!header || !editable(header)) throw new BudgetError('Presupuesto no disponible para edición.');
+        if (!header) throw new BudgetError('Presupuesto no encontrado.');
         checkClient(scope,Number(header.pvcl_id_clie));
+        if (Number(header.est_id)===9999 && !actions.has('view-anule')) throw new BudgetError('Acceso denegado.');
       }
-      return { header, defaults:await this.defaults(), ...await this.repo.catalogs(scope,creating) };
+      const canEdit = creating || (editable(header) && actions.has('edit'));
+      const defaults = creating || canEdit ? await this.defaults() : {
+        iva:Number(header.imp_iva),spa:Number(header.imp_spa),ivaSpa:Number(header.imp_ivaspa),
+        specialSpa:Number(header.imp_spa),specialSpaClientId:0,
+      };
+      return { header, editable:canEdit, moduleActions:[...actions],
+        defaults, ...await this.repo.catalogs(scope,creating) };
     });
   }
 
   options(user: RequestUser, value: string, action: string) {
-    return this.run(user,action === 'create' || action === 'edit' ? action : '',async () => {
+    return this.run(user,null,async () => {
+      if (action !== 'create' && action !== 'edit') throw new BudgetError('Acción no disponible.');
       const client = id(value);
       checkClient(await this.repo.scope(user.roleId),client);
       return this.repo.options(client);

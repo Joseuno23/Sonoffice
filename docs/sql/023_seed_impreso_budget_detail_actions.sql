@@ -1,16 +1,10 @@
 -- Manual after 022. Preserve existing grants and scoped values.
-INSERT INTO app_actions (module_code,action_code,code,label,description,is_active)
-SELECT 'impresos-budgets',seed.action_code,CONCAT('impresos-budgets.',seed.action_code),seed.label,seed.label,1
-FROM (
-  SELECT 'detail-list' action_code,'Consultar detalles de impresos' label
-  UNION ALL SELECT 'detail-add','Agregar detalle de impresos'
-  UNION ALL SELECT 'detail-edit','Editar detalle de impresos'
-  UNION ALL SELECT 'detail-delete','Eliminar detalle de impresos'
-  UNION ALL SELECT 'cost-search','Consultar órdenes de costo de impresos'
-  UNION ALL SELECT 'cost-assign','Asignar costo a impresos'
-  UNION ALL SELECT 'cost-reverse','Revertir asignación de costo de impresos'
-) seed
-WHERE NOT EXISTS (SELECT 1 FROM app_actions a WHERE a.code=CONCAT('impresos-budgets.',seed.action_code));
+-- Detail CRUD is covered by the edit permission, like the other migrated budgets.
+-- Preserve historical grants while removing the redundant choices from role administration.
+UPDATE app_actions SET is_active=0
+WHERE module_code='impresos-budgets'
+  AND action_code IN ('detail-list','detail-add','detail-edit','detail-delete',
+    'cost-search','cost-assign','cost-reverse');
 
 -- constants.php OC_OLD and VS_Model::getTotalPptoOc.
 INSERT INTO sys_parameter_scoped (module_code,parameter_name,parameter_value)

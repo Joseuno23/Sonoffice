@@ -108,6 +108,7 @@ export default function AppRoutes() {
       <Route path="/medios/presupuestos/avisos/:id/imprimir" element={<RequireAuth><AvisosBudgetPrint /></RequireAuth>} />
       <Route path="/medios/presupuestos/clasificado/:id/imprimir" element={<RequireAuth><ClassifiedBudgetPrint /></RequireAuth>} />
       <Route path="/medios/presupuestos/revista/:id/imprimir" element={<RequireAuth><RevistaBudgetPrint /></RequireAuth>} />
+      <Route path="/medios/presupuestos/impreso/:id/imprimir" element={<RequireAuth><ImpresosBudgetPrint /></RequireAuth>} />
       <Route
         element={
           <RequireAuth>
@@ -163,7 +164,6 @@ export default function AppRoutes() {
         <Route path="/medios/presupuestos/impreso/listar" element={<ImpresosBudgets />} />
         <Route path="/medios/presupuestos/impreso/nuevo" element={<ImpresosBudgetForm />} />
         <Route path="/medios/presupuestos/impreso/:id/editar" element={<ImpresosBudgetForm />} />
-        <Route path="/medios/presupuestos/impreso/:id/imprimir" element={<ImpresosBudgetPrint />} />
         <Route path="/medios/presupuestos/impreso/:id/soportes" element={<ImpresosBudgetSupport />} />
         <Route path="/medios/presupuestos/clasificado/nuevo" element={<ClassifiedBudgetForm />} />
         <Route path="/medios/presupuestos/clasificado/:id/editar" element={<ClassifiedBudgetForm />} />

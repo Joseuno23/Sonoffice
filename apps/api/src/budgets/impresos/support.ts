@@ -103,8 +103,7 @@ export class SupportRequest {
     if (!permissions.has('support') || (cancelled && action==='support-upload')) throw new BudgetError('Acceso denegado.');
     const [attachments] = await c.execute<Row[]>(`SELECT nombre,fecha FROM sys_adjunto_ppto
       WHERE ppto=? AND modulo=? ORDER BY fecha DESC,nombre`,[id,MODULE_ID]);
-    if (action==='support') return {attachments,upload:!cancelled && permissions.has('support-upload'),
-      download:permissions.has('support-download')};
+    if (action==='support') return {attachments,upload:!cancelled,download:true};
     if (action==='support-download') {
       const name = filename(input);
       if (!attachments.some(item=>item.nombre===name)) throw new BudgetError(missing);
